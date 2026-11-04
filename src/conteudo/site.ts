@@ -87,8 +87,6 @@ export const FUNCIONALIDADES: Array<{ id: IdFuncionalidade; titulo: string; resu
 export const EMPRESA = {
   nome: MARCA,
   email: "contato@sejaseuguia.com.br",
-  telefone: "(11) 3456-7890",
-  endereco: "Av. Paulista, 1000, conj. 101, Bela Vista, São Paulo/SP",
 };
 
 /** âncoras do cabeçalho e do rodapé, na ordem da página */

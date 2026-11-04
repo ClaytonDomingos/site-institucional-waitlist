@@ -1,4 +1,4 @@
-import { Mail, MapPin, Phone } from "lucide-react";
+import { Mail } from "lucide-react";
 import { EMPRESA, SECOES, SLOGAN } from "@/conteudo/site";
 import { Marca, ThemeToggle } from "@/components/layout";
 import { Container, rolarPara } from "@/components/base";
@@ -45,12 +45,6 @@ export function Rodape() {
               <a href={`mailto:${EMPRESA.email}`} className="hover:text-fg hover:underline">
                 {EMPRESA.email}
               </a>
-            </li>
-            <li className="flex items-center gap-2">
-              <Phone className="size-4 shrink-0" /> {EMPRESA.telefone}
-            </li>
-            <li className="flex items-start gap-2">
-              <MapPin className="mt-0.5 size-4 shrink-0" /> {EMPRESA.endereco}
             </li>
           </ul>
         </div>

@@ -82,6 +82,6 @@ node scripts/e2e-lista.mjs http://localhost:5211/               # o quiz de pont
 - **Imagens**: Unsplash (`images.unsplash.com`), todas em `src/conteudo/imagens.ts`, validadas (HTTP 200) e conferidas. Capas de destino e fotos das atrações são as mesmas do app.
 - **Textos das funcionalidades**: título e resumo são os dos criativos (sem o ponto de exclamação; "Perdida?" virou "Se perder?"), em `FUNCIONALIDADES` (`src/conteudo/site.ts`), que alimenta o resumo e os destaques.
 - **Números e preços** (10 destinos, 157 atrações verificadas, planos) vêm da base do protótipo e ficam em `src/conteudo/site.ts`. O roteiro de exemplo foi exportado do seed do app.
-- **Contato** (e-mail, telefone, endereço) é fictício, como no protótipo: troque pelo real antes de publicar.
+- **Contato** (só o e-mail) é fictício, como no protótipo: troque pelo real antes de publicar.
 - **Mapa**: tiles Esri World Light Gray (sem chave; a CARTO passou a exigir), como no app.
 - **Deploy**: Railway, com um serviço (este repositório: `railway.json` faz o build do site e da API e sobe o servidor Hono) e um PostgreSQL. Variáveis: `DATABASE_URL` e `ADMIN_SENHA`. Veja `docs/LISTA-DE-ESPERA.md`.
