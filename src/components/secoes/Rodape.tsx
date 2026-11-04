@@ -12,8 +12,8 @@ export function Rodape() {
     <footer className="border-t border-line bg-surface">
       <Container className="grid grid-cols-1 gap-8 pt-10 sm:grid-cols-2 lg:grid-cols-12">
         <div className="lg:col-span-5">
-          <Marca onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })} />
-          <p className="mt-3 max-w-sm text-body-2 text-muted">
+          <Marca empilhado className="h-16" onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })} />
+          <p className="mt-4 max-w-sm text-body-2 text-muted">
             {SLOGAN.titulo}. {SLOGAN.texto} Curadoria de quem vive de turismo há 25 anos.
           </p>
           <div className="mt-4">

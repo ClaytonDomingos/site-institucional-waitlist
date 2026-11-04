@@ -8,6 +8,7 @@ import { fecharLista, useAoAbrirLista, type AbrirLista } from "@/lib/rota-lista"
 import { emailValido, fmtTelefone, semFormula, telefoneValido } from "@/lib/validar";
 import { useScrollLock } from "@/lib/hooks";
 import { cn } from "@/lib/format";
+import { Logotipo } from "@/components/layout";
 import { Badge, Button, CheckMark, ChoiceCard, Chip, IconBox, IconButton, Kbd, Note, Progress, SafeImage } from "@/components/ui";
 
 /* ---------------------------------------------------------------------------
@@ -280,9 +281,9 @@ export function QuizListaEspera({ aberto }: { aberto: boolean }) {
     <div ref={raiz} role="dialog" aria-modal="true" aria-label="Lista de espera" tabIndex={-1} onKeyDown={teclado} className="fixed inset-0 z-50 flex h-dvh flex-col bg-bg outline-none">
       {/* barra do alto (div, não header: o cabeçalho da página continua sendo o único banner) */}
       <div className="relative flex h-14 shrink-0 items-center justify-between gap-3 border-b border-line px-4 sm:h-16 sm:px-6">
-        <p className="min-w-0 truncate text-headline font-semibold text-fg">
-          {MARCA}
-          <span className="font-normal text-muted max-sm:hidden"> · Lista de espera</span>
+        <p className="flex min-w-0 items-center gap-3 text-headline text-muted">
+          <Logotipo className="h-5.5 sm:h-7" />
+          <span className="truncate max-sm:hidden">Lista de espera</span>
         </p>
         <div className="flex shrink-0 items-center gap-2">
           {import.meta.env.DEV && DESTINO === "demonstracao" && (

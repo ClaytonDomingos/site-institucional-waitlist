@@ -16,7 +16,7 @@ export function Cabecalho() {
   return (
     <header className="sticky top-0 z-40 border-b border-line bg-bg/85 backdrop-blur-md">
       <Container className="flex h-14 items-center justify-between gap-3 sm:h-16">
-        <Marca onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })} />
+        <Marca className="h-5.5 sm:h-7" onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })} />
 
         <nav aria-label="Seções" className="hidden items-center gap-1 lg:flex">
           {SECOES.map((s) => (
@@ -35,9 +35,12 @@ export function Cabecalho() {
           <span className="hidden sm:contents">
             <ThemeToggle compact />
           </span>
-          <Button variant="primary" onClick={() => irParaLista()} className="max-sm:h-10">
-            Entrar na lista
-          </Button>
+          {/* abaixo de 360 px o logo e o botão não cabem juntos: a chamada fica no menu */}
+          <span className="contents max-[359px]:hidden">
+            <Button variant="primary" onClick={() => irParaLista()} className="max-sm:h-10">
+              Entrar na lista
+            </Button>
+          </span>
           <span className="lg:hidden">
             <Dropdown
               width={230}
