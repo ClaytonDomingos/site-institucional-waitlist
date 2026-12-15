@@ -51,7 +51,7 @@ export const INTERESSES = [
   { id: "compartilhar", rotulo: "Planejar com quem vai junto" },
 ] as const satisfies readonly Opcao<IdFuncionalidade>[];
 
-/** faixas que batem com os planos para agências (30 e 100 roteiros por mês) */
+/** faixas de viagens vendidas por mês (ajudam a dimensionar o plano sob medida da agência) */
 export const VIAGENS_MES = [
   { id: "ate-10", rotulo: "Até 10" },
   { id: "11-30", rotulo: "De 11 a 30" },

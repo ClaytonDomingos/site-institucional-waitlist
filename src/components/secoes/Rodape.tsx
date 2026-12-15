@@ -2,11 +2,13 @@ import { Mail } from "lucide-react";
 import { EMPRESA, SECOES, SLOGAN } from "@/conteudo/site";
 import { Marca, ThemeToggle } from "@/components/layout";
 import { Container, rolarPara } from "@/components/base";
+import { useEmailContato } from "@/lib/email-contato";
 import { irParaLista } from "@/lib/rota-lista";
 
 const LINK = "focus-ring rounded-badge text-muted hover:text-fg hover:underline";
 
 export function Rodape() {
+  const email = useEmailContato();
   const ano = new Date().getFullYear();
   return (
     <footer className="border-t border-line bg-surface">
@@ -42,8 +44,8 @@ export function Rodape() {
           <ul className="mt-3 space-y-2 text-body-2 text-muted">
             <li className="flex items-center gap-2">
               <Mail className="size-4 shrink-0" />
-              <a href={`mailto:${EMPRESA.email}`} className="hover:text-fg hover:underline">
-                {EMPRESA.email}
+              <a href={`mailto:${email}`} className="hover:text-fg hover:underline">
+                {email}
               </a>
             </li>
           </ul>

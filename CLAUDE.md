@@ -15,7 +15,8 @@ O visual é o do app do protótipo (`../clayton-ari-meu-guia`, template Tech Sta
 ## Conteúdo
 
 - As 6 funcionalidades principais vêm dos criativos da campanha de Instagram, na mesma ordem: `FUNCIONALIDADES` em `src/conteudo/site.ts` alimenta o resumo e os destaques (foto e miniatura de cada uma em `secoes/Funcionalidades.tsx`; "ajustes" na faixa escura de `secoes/ModoViagem.tsx`).
-- Textos, números, destinos, planos e dúvidas: `src/conteudo/site.ts`. Perguntas do quiz da lista de espera: `src/conteudo/lista-espera.ts`. URLs de imagem: `src/conteudo/imagens.ts` (só `images.unsplash.com`, com `w`/`h` na proporção do lugar; valide com curl). Não espalhe dados pelas seções.
+- Textos, números, destinos, planos e dúvidas: `src/conteudo/site.ts`. Preço só para o viajante: tela usa `usePrecos()` (`src/lib/precos.ts`, `GET /api/planos`, os de Admin › Planos e preços no app), nunca `PRECOS_RESERVA` direto; agência é **sob medida**, sem preço: os botões de agência abrem o "Falar com a gente" (`abrirContatoAgencia()`, `components/ContatoAgencia.tsx`, opções em `src/conteudo/contato-agencia.ts`), que vai para `POST /api/contato-agencia` e é repassado, de servidor para servidor, à API do app (`APP_API_URL`). O site não guarda o pedido nem tem chave de e-mail. Perguntas do quiz da lista de espera: `src/conteudo/lista-espera.ts`. URLs de imagem: `src/conteudo/imagens.ts` (só `images.unsplash.com`, com `w`/`h` na proporção do lugar; valide com curl). Não espalhe dados pelas seções.
+- E-mail de contato: tela usa `useEmailContato()` (`src/lib/email-contato.ts`), nunca `EMPRESA.email` direto. O endereço é o do painel do app (Admin › Configurações › Contato), lido por `GET /api/contato`.
 - Português do Brasil, frases curtas, sem ponto de exclamação; botões dizem a ação.
 - Roteiro de exemplo (`exemplo-paris.ts`) vem do seed do app: não edite à mão, gere com `scripts/exportar-exemplo.ts`.
 

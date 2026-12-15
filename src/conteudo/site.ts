@@ -3,10 +3,11 @@ import { foto } from "./imagens";
 
 /* ---------------------------------------------------------------------------
    Conteúdo do site: marca, funcionalidades, empresa, números, destinos,
-   planos e dúvidas. Números e preços são os da base do app do protótipo
-   (mocks + admin): 10 destinos publicados, 157 atrações verificadas, planos
-   de /admin/planos. Quando a base mudar, atualize aqui. Não espalhe esses
-   dados pelas seções.
+   planos e dúvidas. Números e preços são os da base do app: 10 destinos
+   publicados, 157 atrações verificadas e os planos do viajante (Mensal e
+   Anual, os mesmos de /admin/planos). O plano de agência é sob medida, sem
+   preço de tabela: a agência fala com a gente pelo formulário de contato.
+   Quando a base mudar, atualize aqui. Não espalhe esses dados pelas seções.
 --------------------------------------------------------------------------- */
 
 /** nome do produto, como nos criativos da campanha (no protótipo do app, "Meu Guia") */
@@ -83,10 +84,11 @@ export const FUNCIONALIDADES: Array<{ id: IdFuncionalidade; titulo: string; resu
   },
 ];
 
-/** dados de contato fictícios, como no protótipo: troque pelos reais antes de publicar */
+/** contato da empresa: é para este e-mail que chegam os pedidos das agências */
 export const EMPRESA = {
   nome: MARCA,
-  email: "contato@sejaseuguia.com.br",
+  /* reserva: o endereço que vale é o do painel do app (lib/email-contato.ts) */
+  email: "contato@sejaseuguia.com",
 };
 
 /** âncoras do cabeçalho e do rodapé, na ordem da página */
@@ -94,6 +96,7 @@ export const SECOES = [
   { id: "funcionalidades", label: "Funcionalidades" },
   { id: "agencias", label: "Para agências" },
   { id: "destinos", label: "Destinos" },
+  { id: "planos", label: "Planos" },
   { id: "duvidas", label: "Dúvidas" },
 ] as const;
 
@@ -130,45 +133,69 @@ export interface Plano {
   destaque?: boolean;
 }
 
-export const PLANOS_AGENCIA: Plano[] = [
+/** nome e preço, em reais, dos planos pagos do viajante */
+export interface PrecosViajante {
+  mensal: { nome: string; preco: number };
+  anual: { nome: string; preco: number };
+}
+
+/**
+ * Reserva: o site mostra os do painel do app (Admin › Planos e preços), por `usePrecos()` em
+ * lib/precos.ts. Estes só aparecem enquanto a resposta não chega ou se o app não responder.
+ */
+export const PRECOS_RESERVA: PrecosViajante = {
+  mensal: { nome: "Premium mensal", preco: 39.88 },
+  anual: { nome: "Premium anual", preco: 188.88 },
+};
+
+export const reais = (n: number) => n.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+
+export const planosViajante = ({ mensal, anual }: PrecosViajante): Plano[] => [
   {
-    id: "essencial",
-    nome: "Agência Essencial",
-    preco: "R$ 149",
-    periodo: "/mês",
-    descricao: "Para começar a entregar roteiros aos seus clientes.",
-    recursos: [
-      "30 roteiros por mês",
-      "Até 2 usuários da equipe",
-      "Envio do roteiro por WhatsApp",
-      { label: "Sua marca no PDF e no link", included: false },
-      { label: "Mapa virtual para os clientes", included: false },
-      { label: `Sem “Powered by ${MARCA}”`, included: false },
-    ],
+    id: "gratis",
+    nome: "Grátis",
+    preco: "R$ 0",
+    periodo: "no cadastro",
+    descricao: "Para experimentar, sem cartão de crédito.",
+    recursos: [`${TEXTO_GRATIS} no cadastro`, "Mapa do roteiro e PDF com letra grande", "Como chegar em cada trecho", { label: "Mapa virtual do modo viagem", included: false }],
   },
   {
-    id: "pro",
-    nome: "Agência Pro",
-    preco: "R$ 299",
+    id: "mensal",
+    nome: mensal.nome,
+    preco: reais(mensal.preco),
     periodo: "/mês",
-    descricao: "Sua marca no roteiro e mapa virtual para os clientes.",
-    recursos: ["100 roteiros por mês", "Até 5 usuários da equipe", "Envio do roteiro por WhatsApp", "Sua marca no PDF e no link", "Mapa virtual para os clientes", `Sem “Powered by ${MARCA}”`],
+    descricao: "Para quem planeja várias viagens.",
+    recursos: ["10 roteiros por mês", "Mapa do roteiro e PDF com letra grande", "Como chegar em cada trecho", "Mapa virtual do modo viagem incluso"],
+  },
+  {
+    id: "anual",
+    nome: anual.nome,
+    preco: reais(anual.preco),
+    periodo: "/ano",
+    descricao: `Tudo do mensal. Equivale a ${reais(anual.preco / 12)} por mês.`,
+    recursos: ["10 roteiros por mês", "Mapa do roteiro e PDF com letra grande", "Como chegar em cada trecho", "Mapa virtual do modo viagem incluso"],
     destaque: true,
   },
-  {
-    id: "rede",
-    nome: "Agência Rede",
-    preco: "R$ 599",
-    periodo: "/mês",
-    descricao: "Para redes e franquias.",
-    recursos: ["Roteiros ilimitados", "Até 15 usuários da equipe", "Envio do roteiro por WhatsApp", "Sua marca no PDF e no link", "Mapa virtual para os clientes", `Sem “Powered by ${MARCA}”`],
-  },
 ];
+
+/** Agências: sem preço de tabela. O plano é montado com cada uma, pelo contato. */
+export const PLANO_AGENCIA = {
+  nome: "Sob medida",
+  descricao: "O valor acompanha o tamanho da sua agência: quantos roteiros por mês e quantas pessoas da equipe vão usar.",
+  recursos: [
+    "Cota de roteiros do tamanho da sua operação",
+    "Usuários para a equipe, com a carteira de clientes de cada um",
+    "Sua marca no PDF e no link do cliente",
+    "Envio do roteiro pelo WhatsApp",
+    "Mapa virtual para os clientes",
+    "Mensal, sem fidelidade",
+  ],
+};
 
 /** mediana de gastos da comunidade em Paris, orçamento moderado (base do app) */
 export const GASTO_ALMOCO_PARIS = { mediana: 22, p25: 16, p75: 30, amostras: 1284, cotacaoEUR: 6.1 };
 
-export const DUVIDAS = [
+export const duvidas = ({ mensal, anual }: PrecosViajante) => [
   {
     id: "quando",
     q: `Quando o ${MARCA} abre para o público?`,
@@ -177,7 +204,7 @@ export const DUVIDAS = [
   {
     id: "preco",
     q: "Quanto vai custar?",
-    a: `Todo cadastro ganha ${TEXTO_GRATIS_COMPLETO}, sem cartão. Os valores dos planos saem no lançamento, e quem está na lista de espera fica sabendo primeiro.`,
+    a: `Todo cadastro ganha ${TEXTO_GRATIS_COMPLETO}, sem cartão. Depois, o ${mensal.nome} custa ${reais(mensal.preco)} por mês e o ${anual.nome}, ${reais(anual.preco)} por ano. Para agências, o plano é sob medida.`,
   },
   {
     id: "ia",
@@ -207,7 +234,7 @@ export const DUVIDAS = [
   {
     id: "agencia",
     q: "Tenho uma agência de viagens. Como funciona para mim?",
-    a: "A agência gera o roteiro a partir da viagem que vendeu, com o destino, as datas e o hotel já preenchidos, e envia ao cliente pelo WhatsApp com a sua marca. Os planos para agências são mensais e sem fidelidade.",
+    a: "A agência gera o roteiro a partir da viagem que vendeu, com o destino, as datas e o hotel já preenchidos, e envia ao cliente pelo WhatsApp com a sua marca. O plano é sob medida, mensal e sem fidelidade: fale com a gente e montamos a proposta para o tamanho da sua agência.",
   },
   {
     id: "dados",

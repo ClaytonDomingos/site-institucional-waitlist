@@ -11,6 +11,8 @@ import { criarApp } from "./app.js";
    DATABASE_URL    obrigatória. No Railway: ${{Postgres.DATABASE_URL}}
    ADMIN_SENHA     libera o CSV em /api/lista-espera.csv (usuário: ADMIN_USUARIO, padrão admin)
    LIMITE_POR_IP   inscrições por IP a cada 10 minutos (padrão 10)
+   APP_API_URL     endereço da API do app (ex.: https://api.sejaseuguia.com). O "Falar com a gente"
+                   das agências é repassado para ela, que manda o e-mail e guarda o lead
    PG_MAX          conexões com o banco (padrão 5; o pnpm db:local aceita 1)
    PORT            o Railway define sozinho (local: 8787)
 --------------------------------------------------------------------------- */
@@ -27,12 +29,15 @@ console.log(`[api] banco pronto (${migracoes.join(", ")})`);
 
 const pastaSite = existsSync("dist/index.html") ? "./dist" : undefined;
 if (!pastaSite) console.log("[api] sem dist/: servindo só a API (rode pnpm build para servir o site junto)");
+const appApi = /^https?:\/\//.test(env.APP_API_URL ?? "") ? env.APP_API_URL : undefined;
+if (!appApi) console.log("[api] sem APP_API_URL: o contato de agência (/api/contato-agencia) responde 503");
 if (!env.ADMIN_SENHA) console.log("[api] sem ADMIN_SENHA: o CSV em /api/lista-espera.csv fica desligado");
 
 const app = criarApp(sql, {
   admin: env.ADMIN_SENHA ? { usuario: env.ADMIN_USUARIO || "admin", senha: env.ADMIN_SENHA } : undefined,
   limitePorIp: Number(env.LIMITE_POR_IP) || 10,
   pastaSite,
+  appApi,
 });
 
 const porta = Number(env.PORT) || 8787;

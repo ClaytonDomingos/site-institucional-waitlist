@@ -1,11 +1,10 @@
 import { BadgeCheck, BellRing, HandCoins, MessageCircle, UsersRound } from "lucide-react";
 import { IMG } from "@/conteudo/imagens";
-import { PLANOS_AGENCIA } from "@/conteudo/site";
 import { Button } from "@/components/ui";
 import { Container, TituloSecao } from "@/components/base";
 import { FotoComTela } from "@/components/FotoComTela";
 import { MiniEnvioWhatsApp } from "@/components/MiniTelas";
-import { irParaLista } from "@/lib/rota-lista";
+import { abrirContatoAgencia } from "@/lib/contato-agencia";
 
 /* Para agências (B2B): o roteiro com mapa como um plus na venda da viagem. */
 
@@ -18,7 +17,6 @@ const VANTAGENS = [
 ];
 
 export function Agencias() {
-  const menor = PLANOS_AGENCIA[0];
   return (
     <section id="agencias" className="py-14 sm:py-20">
       <Container className="grid grid-cols-1 items-center gap-12 lg:grid-cols-12 lg:gap-14">
@@ -42,13 +40,10 @@ export function Agencias() {
             ))}
           </ul>
           <div className="mt-8 flex flex-col items-start gap-3 sm:flex-row sm:items-center sm:gap-4 [&_button]:h-11 [&_button]:px-5">
-            <Button variant="primary" size="lg" onClick={() => irParaLista({ perfil: "agencia" })} className="max-sm:w-full">
-              Quero para minha agência
+            <Button variant="primary" size="lg" onClick={abrirContatoAgencia} className="max-sm:w-full">
+              Falar com a gente
             </Button>
-            <p className="text-body-2 text-muted">
-              Planos a partir de <b className="font-semibold text-fg num">{menor.preco}</b>
-              {menor.periodo}, sem fidelidade.
-            </p>
+            <p className="text-body-2 text-muted">Plano sob medida para a sua agência, sem fidelidade.</p>
           </div>
         </div>
 
