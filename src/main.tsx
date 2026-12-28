@@ -1,6 +1,5 @@
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
-import "leaflet/dist/leaflet.css";
 import { AppProvider } from "@/lib/store";
 import { Inicio } from "@/pages/Inicio";
 import { ContatoAgencia } from "@/components/ContatoAgencia";

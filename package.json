@@ -16,22 +16,23 @@
   "dependencies": {
     "@hono/node-server": "^2.1.5",
     "hono": "^4.13.13",
-    "leaflet": "^1.9.4",
     "lucide-react": "^0.544.0",
     "postgres": "^3.4.9",
     "react": "^19.1.0",
     "react-dom": "^19.1.0",
-    "react-leaflet": "^5.0.0"
+    "three": "^0.188.0"
   },
   "devDependencies": {
     "@electric-sql/pglite": "^0.5.9",
     "@electric-sql/pglite-socket": "^0.2.12",
+    "@mapbox/vector-tile": "^3.0.0",
     "@tailwindcss/vite": "^4.1.13",
-    "@types/leaflet": "^1.9.22",
     "@types/node": "^22.18.0",
     "@types/react": "^19.1.0",
     "@types/react-dom": "^19.1.0",
+    "@types/three": "^0.188.0",
     "@vitejs/plugin-react": "^5.0.0",
+    "pbf": "^5.2.1",
     "playwright-core": "^1.64.0",
     "tailwindcss": "^4.1.13",
     "tsx": "^4.23.15",

@@ -88,7 +88,7 @@
   --shadow-dropdown: 0 4px 6px -1px rgb(0 0 0 / 0.08), 0 2px 4px -2px rgb(0 0 0 / 0.05);
   --shadow-dialog: 0 10px 15px -3px rgb(0 0 0 / 0.08), 0 4px 6px -4px rgb(0 0 0 / 0.05);
 
-  /* fundo "papel" (landing e contêiner do Leaflet) */
+  /* fundo "papel" */
   --map-paper: #f6f3ec;
   --map-grid: rgb(120 100 60 / 0.07);
 
@@ -568,60 +568,6 @@
   animation: rc-drop 0.32s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
-/* ------------------------------ modo viagem ------------------------------- */
-/* Igual ao app: o bloco recebe .dark (tokens escuros só dentro dele) e       */
-/* data-modo="viagem", que põe o acento de pôr do sol no lugar do primário.   */
-[data-modo="viagem"] {
-  --primary: var(--viagem);
-  --primary-hover: #f97316;
-  --primary-fg: var(--viagem-fg);
-  --primary-soft: rgb(251 146 60 / 0.14);
-  --ring: rgb(251 146 60 / 0.6);
-  color-scheme: dark;
-}
-
-/* ------------------------------- Leaflet ---------------------------------- */
-/* marcadores divIcon sem o fundo branco padrão do Leaflet */
-.leaflet-div-icon.mg-pino,
-.leaflet-div-icon.mg-marcador {
-  background: transparent;
-  border: 0;
-}
-.leaflet-container {
-  font-family: var(--font-sans);
-  background: var(--map-paper);
-}
-.leaflet-popup-content-wrapper {
-  border-radius: 12px;
-  box-shadow: var(--shadow-dialog);
-}
-.leaflet-popup-content {
-  margin: 10px 12px;
-}
-.dark .leaflet-popup-content-wrapper,
-.dark .leaflet-popup-tip {
-  background: var(--surface-2);
-  color: var(--fg);
-}
-.dark .leaflet-tile-pane {
-  filter: brightness(0.72) contrast(1.08) saturate(0.8);
-}
-
-
-@keyframes mg-pulso {
-  0% {
-    transform: scale(0.6);
-    opacity: 0.9;
-  }
-  100% {
-    transform: scale(1.8);
-    opacity: 0;
-  }
-}
-.mg-pulso {
-  animation: mg-pulso 1.8s ease-out infinite;
-}
-
 /* --------------------------------- site ----------------------------------- */
 /* o app prende html/body/#root na altura da tela; o site rola o documento */
 html,
@@ -638,7 +584,395 @@ html {
     scroll-behavior: auto;
   }
 }
-/* âncoras não ficam escondidas atrás do cabeçalho fixo */
+/* âncoras não ficam escondidas atrás da barra flutuante */
 section[id] {
-  scroll-margin-top: 64px;
+  scroll-margin-top: 0;
+}
+
+/* A marca: o azul e o laranja do logo mandam na página. O kit (formulário das
+   agências) recebe o azul como cor de ação. Títulos em Gabarito, texto em Inter. */
+:root {
+  --azul: #13017c;
+  --azul-noite: #0b0152;
+  --laranja: #ffa704;
+  --gelo: #eceefb;
+  --primary: var(--azul);
+  --primary-hover: #21109a;
+  --primary-fg: #ffffff;
+}
+@theme inline {
+  --color-azul: var(--azul);
+  --color-azul-noite: var(--azul-noite);
+  --color-laranja: var(--laranja);
+  --color-gelo: var(--gelo);
+  --font-display: Gabarito, Inter, ui-sans-serif, system-ui, sans-serif;
+}
+
+/* tudo abaixo numa camada: as classes do Tailwind no componente continuam valendo mais */
+@layer components {
+/* trecho sobre azul ou foto: texto branco */
+.noite {
+  color: #ffffff;
+}
+.ceu {
+  background: linear-gradient(#0b0152, #2a1bb4 34%, #13017c 60%, #0b0152);
+}
+/* a foto escurece do lado do texto, no azul da marca */
+.veu {
+  background: linear-gradient(90deg, rgb(11 1 82 / 0.92), rgb(11 1 82 / 0.55) 46%, rgb(11 1 82 / 0.04));
+}
+@media (max-width: 1023px) {
+  .veu {
+    background: linear-gradient(rgb(11 1 82 / 0.82), rgb(11 1 82 / 0.6));
+  }
+  .veu-topo {
+    background: linear-gradient(rgb(11 1 82 / 0.94), rgb(11 1 82 / 0.7) 42%, transparent 66%);
+  }
+}
+
+.titulo-capa,
+.titulo-secao {
+  font-family: var(--font-display);
+  font-weight: 800;
+  text-wrap: balance;
+}
+.titulo-capa {
+  font-size: clamp(50px, 7.6vw, 118px);
+  line-height: 0.94;
+  letter-spacing: -0.025em;
+}
+.titulo-secao {
+  font-size: clamp(38px, 5vw, 76px);
+  line-height: 0.99;
+  letter-spacing: -0.02em;
+}
+
+/* ---- botões e links ---- */
+.botao {
+  display: inline-flex;
+  height: 60px;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  border-radius: 16px;
+  padding: 0 28px;
+  font-family: var(--font-display);
+  font-size: 19px;
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    transform 200ms cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 200ms;
+}
+.botao svg {
+  transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.botao:hover {
+  transform: translateY(-2px);
+}
+.botao:hover svg {
+  transform: translateX(4px);
+}
+.botao:active {
+  transform: scale(0.98);
+}
+.botao-laranja {
+  background: var(--laranja);
+  color: var(--azul);
+}
+.botao-laranja:hover {
+  background: #ffb833;
+}
+.botao-azul {
+  background: var(--azul);
+  color: #ffffff;
+}
+.botao-azul:hover {
+  background: #21109a;
+}
+.botao-curto {
+  height: 44px;
+  border-radius: 12px;
+  padding: 0 16px;
+  font-size: 16px;
+}
+.sublinhado {
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 5px;
+  text-decoration-color: var(--laranja);
+}
+.foco:focus-visible,
+.botao:focus-visible {
+  outline: 3px solid var(--laranja);
+  outline-offset: 3px;
+  border-radius: 10px;
+}
+.botao:focus-visible,
+.bg-laranja .foco:focus-visible {
+  outline-color: var(--azul);
+  box-shadow: 0 0 0 3px #ffffff;
+}
+.pular {
+  position: fixed;
+  top: 12px;
+  left: 12px;
+  z-index: 60;
+}
+.pular:not(:focus) {
+  transform: translateY(-120px);
+}
+
+/* ---- abertura ---- */
+/* sombra azul atrás do texto da capa e da noite, para ler por cima das janelas acesas */
+.capa::before,
+.convite-noite::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, rgb(11 1 82 / 0.85), rgb(11 1 82 / 0.55) 26%, rgb(11 1 82 / 0.14) 44%, transparent 58%);
+}
+@media (max-width: 1023px) {
+  .capa::before,
+  .convite-noite::before {
+    background: linear-gradient(rgb(11 1 82 / 0.6), rgb(11 1 82 / 0.35) 45%, transparent 62%);
+  }
+}
+.capa > *,
+.convite-noite > * {
+  position: relative;
+}
+.cartao-parada {
+  overflow: hidden;
+  border-radius: 22px;
+  background: #ffffff;
+  box-shadow: 0 30px 60px -28px rgb(11 1 82 / 0.55);
+  transition:
+    opacity 320ms,
+    transform 480ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.hora {
+  font-family: var(--font-display);
+  font-size: 52px;
+  line-height: 0.95;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+}
+@media (min-width: 640px) {
+  .hora {
+    font-size: 72px;
+  }
+}
+.etiqueta {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  border-radius: 12px;
+  background: var(--azul);
+  padding: 10px 14px;
+  color: #ffffff;
+  font-size: 16px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+/* nome da parada em cima do lugar: caixa, haste e ponto */
+.pino {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 0;
+  height: 0;
+}
+.pino::before,
+.pino::after {
+  content: "";
+  position: absolute;
+  transition: opacity 250ms;
+}
+.pino::before {
+  left: -1px;
+  bottom: 0;
+  width: 2px;
+  height: 46px;
+  background: #ffffff;
+}
+.pino::after {
+  left: -8px;
+  top: -8px;
+  width: 16px;
+  height: 16px;
+  border: 3px solid var(--azul);
+  border-radius: 999px;
+  background: #ffffff;
+}
+.pino-caixa {
+  position: absolute;
+  bottom: 44px;
+  left: 0;
+  display: flex;
+  gap: 8px;
+  transform: translateX(-50%);
+  border-radius: 12px;
+  background: #ffffff;
+  padding: 9px 14px;
+  color: var(--azul);
+  font-size: 16px;
+  line-height: 20px;
+  font-weight: 500;
+  white-space: nowrap;
+  transition:
+    opacity 250ms,
+    transform 350ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.pino-caixa b {
+  font-weight: 700;
+}
+.pino[data-modo="aqui"] .pino-caixa {
+  background: var(--laranja);
+  font-weight: 600;
+}
+.pino[data-modo="oculto"]::before,
+.pino[data-modo="oculto"]::after,
+.pino[data-modo="oculto"] .pino-caixa,
+.pino[data-modo="ponto"]::before,
+.pino[data-modo="ponto"] .pino-caixa,
+.pino[data-fora="true"]::before,
+.pino[data-fora="true"]::after,
+.pino[data-fora="true"] .pino-caixa {
+  opacity: 0;
+}
+.pino[data-modo="oculto"] .pino-caixa,
+.pino[data-modo="ponto"] .pino-caixa {
+  transform: translate(-50%, 10px);
+}
+@media (max-width: 1023px) {
+  /* na tela pequena, a noite fica só com os pontos: nome por cima de nome não se lê */
+  .pino[data-modo="nome"] .pino-caixa {
+    font-size: 14px;
+    padding: 6px 10px;
+  }
+  .pino[data-modo="nome"] .pino-caixa span {
+    display: none;
+  }
+}
+
+.linha-do-dia {
+  display: flex;
+  border-radius: 16px;
+  background: #ffffff;
+  padding: 5px;
+  box-shadow: 0 16px 40px -20px rgb(11 1 82 / 0.6);
+}
+.linha-do-dia button {
+  display: flex;
+  height: 40px;
+  min-width: 68px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 11px;
+  color: #5a5480;
+  font-size: 15px;
+  font-weight: 600;
+  transition:
+    background-color 200ms,
+    color 200ms;
+}
+.linha-do-dia button:hover {
+  background: var(--gelo);
+}
+.linha-do-dia button[data-feito="true"] {
+  color: var(--azul);
+}
+.linha-do-dia button[aria-current] {
+  background: var(--laranja);
+  color: var(--azul);
+}
+.linha-do-dia button:focus-visible {
+  outline: 3px solid var(--azul);
+}
+@media (max-width: 639px) {
+  /* no celular, a linha vira sete pontos */
+  .linha-do-dia {
+    background: none;
+    padding: 0;
+    box-shadow: none;
+  }
+  .linha-do-dia button {
+    height: 28px;
+    min-width: 34px;
+  }
+  .linha-do-dia button span {
+    width: 24px;
+    height: 6px;
+    overflow: hidden;
+    border-radius: 9px;
+    background: #ffffff;
+    box-shadow: 0 0 0 1px rgb(11 1 82 / 0.35);
+    color: transparent;
+  }
+  .linha-do-dia button[aria-current],
+  .linha-do-dia button:hover {
+    background: none;
+  }
+  .linha-do-dia button[aria-current] span {
+    background: var(--laranja);
+  }
+}
+
+/* ---- comparativo: o risco que se desenha ---- */
+.risco {
+  background: linear-gradient(var(--laranja), var(--laranja)) no-repeat 0 56% / 0% 4px;
+  transition: background-size 900ms cubic-bezier(0.65, 0, 0.2, 1);
+}
+.risco-feito {
+  background-size: 100% 4px;
+}
+
+/* ---- abre e fecha pela altura do conteúdo ---- */
+.dobra {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 380ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.dobra-aberta {
+  grid-template-rows: 1fr;
+}
+
+/* ---- palco dos vídeos ---- */
+.palco-videos {
+  position: relative;
+  margin: 0 auto;
+  width: 100%;
+  max-width: 580px;
+  aspect-ratio: 580 / 610;
+}
+.video-carta {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 72%;
+  transform-origin: 0 50%;
+  border-radius: 22px;
+  box-shadow: 0 34px 60px -30px rgb(11 1 82 / 0.7);
+  transition: transform 620ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.video-carta[data-lugar="0"] {
+  z-index: 3;
+}
+.video-carta[data-lugar="1"] {
+  z-index: 2;
+  transform: translateX(24%) scale(0.88);
+}
+.video-carta[data-lugar="2"] {
+  z-index: 1;
+  transform: translateX(46%) scale(0.76);
+}
+.video-carta[data-lugar="1"]:hover {
+  transform: translateX(28%) scale(0.88);
+}
+.video-carta[data-lugar="2"]:hover {
+  transform: translateX(51%) scale(0.76);
+}
 }

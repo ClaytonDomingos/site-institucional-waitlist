@@ -11,7 +11,20 @@ import { IconButton } from "@/components/ui";
    O arquivo só é baixado quando o vídeo chega perto da tela.
 --------------------------------------------------------------------------- */
 
-export function VideoApp({ src, capa, descricao, className }: { src: string; capa: string; descricao: string; className?: string }) {
+export function VideoApp({
+  src,
+  capa,
+  descricao,
+  ativo = true,
+  className,
+}: {
+  src: string;
+  capa: string;
+  descricao: string;
+  /** falso: fica parado, na capa ou onde estava (é o de trás no palco) */
+  ativo?: boolean;
+  className?: string;
+}) {
   const ref = useRef<HTMLVideoElement>(null);
   const [tocando, setTocando] = useState(false);
   const [mudo, setMudo] = useState(true);
@@ -21,6 +34,11 @@ export function VideoApp({ src, capa, descricao, className }: { src: string; cap
   useEffect(() => {
     const v = ref.current;
     if (!v) return;
+    if (!ativo) {
+      v.pause();
+      setMudo(true);
+      return;
+    }
     parado.current = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const olho = new IntersectionObserver(
       ([e]) => {
@@ -31,7 +49,7 @@ export function VideoApp({ src, capa, descricao, className }: { src: string; cap
     );
     olho.observe(v);
     return () => olho.disconnect();
-  }, []);
+  }, [ativo]);
 
   /* o React não atualiza o atributo muted depois da montagem */
   useEffect(() => {
@@ -57,7 +75,7 @@ export function VideoApp({ src, capa, descricao, className }: { src: string; cap
   };
 
   return (
-    <div className={cn("relative aspect-[576/830] overflow-hidden rounded-card border border-line bg-surface-3 shadow-dialog", className)}>
+    <div className={cn("relative aspect-[576/830] overflow-hidden rounded-[22px] bg-azul", className)}>
       <video
         ref={ref}
         src={src}
@@ -76,7 +94,7 @@ export function VideoApp({ src, capa, descricao, className }: { src: string; cap
         }}
         className="absolute inset-0 h-full w-full object-cover"
       />
-      <div className="absolute inset-x-2.5 top-2.5 flex justify-between [&_button]:size-9">
+      <div className={cn("absolute inset-x-2.5 top-2.5 flex justify-between [&_button]:size-11", !ativo && "hidden")}>
         <IconButton label={tocando ? "Pausar vídeo" : "Tocar vídeo"} onClick={alternarPlay}>
           {tocando ? <Pause /> : <Play />}
         </IconButton>

@@ -1,63 +1,68 @@
-import { MapPinPlus, ShieldCheck } from "lucide-react";
-import { DESTINOS } from "@/conteudo/site";
-import { Badge, Button, Card, SafeImage } from "@/components/ui";
-import { Container, TituloSecao } from "@/components/base";
-import { irParaCadastro } from "@/lib/app";
+import { useState } from "react";
+import { DESTINOS, TOTAL_VERIFICADAS } from "@/conteudo/site";
+import { cn, num } from "@/lib/format";
+import { Chamada, Container } from "@/components/base";
 
-/* O app aceita qualquer cidade; aqui, as verificadas, com a capa e o nº de atrações conferidas. */
+/* As cidades verificadas em letra grande; a foto da escolhida toma a tela toda.
+   As fotos entram uma vez e ficam: trocar de cidade não pisca. */
 
 export function Destinos() {
+  const [atual, setAtual] = useState(0);
+  const [vistas, setVistas] = useState<number[]>([0]);
+  const escolher = (i: number) => {
+    setAtual(i);
+    setVistas((v) => (v.includes(i) ? v : [...v, i]));
+  };
+  const cidade = DESTINOS[atual];
+
   return (
-    <section id="destinos" className="border-t border-line bg-surface py-14 sm:py-20">
-      <Container>
-        <TituloSecao
-          titulo="Qualquer cidade do mundo"
-          subtitulo={`Nestas ${DESTINOS.length}, nosso especialista conferiu cada atração: localização, horário, ingresso e uma dica de quem conhece.`}
-        />
+    <section id="destinos" className="noite relative isolate overflow-hidden bg-azul">
+      <div aria-hidden className="absolute inset-0 -z-10">
+        {vistas.map((i) => (
+          <img
+            key={DESTINOS[i].id}
+            src={DESTINOS[i].capa.replace("w=800", "w=1800")}
+            alt=""
+            loading="lazy"
+            className={cn("absolute inset-0 h-full w-full object-cover transition-opacity duration-700", i === atual ? "opacity-100" : "opacity-0")}
+          />
+        ))}
+        <div className="veu absolute inset-0" />
+      </div>
 
-        {/* no celular, uma fileira que rola para o lado */}
-        <ul className="mt-8 grid gap-3 max-sm:-mx-4 max-sm:snap-x max-sm:scroll-px-4 max-sm:auto-cols-[44%] max-sm:grid-flow-col max-sm:overflow-x-auto max-sm:px-4 max-sm:pb-2 max-sm:scroll-none sm:grid-cols-3 sm:gap-4 lg:grid-cols-5">
-          {DESTINOS.map((d) => (
-            <li key={d.id} className="min-w-0 snap-start">
-              <Card padded={false} className="h-full overflow-hidden">
-                <div className="relative">
-                  <SafeImage src={d.capa} alt={`${d.nome}, ${d.pais}`} className="aspect-[4/3] w-full" />
-                  {d.id === "paris" && (
-                    <span className="absolute top-2 left-2">
-                      <Badge tone="primary" variant="solid" size="sm">
-                        Roteiro de exemplo
-                      </Badge>
-                    </span>
+      <Container className="grid min-h-svh grid-cols-1 content-center gap-12 py-24 lg:grid-cols-[minmax(0,1fr)_340px] lg:items-end">
+        <div>
+          <h2 className="titulo-secao max-w-3xl">Qualquer cidade do mundo</h2>
+          <p className="mt-4 max-w-2xl text-[18px] leading-[27px] text-white/90 sm:text-[20px] sm:leading-[30px]">
+            Nestas {DESTINOS.length}, nosso especialista conferiu {num(TOTAL_VERIFICADAS)} atrações, uma a uma.
+          </p>
+          <ul className="mt-8 flex flex-wrap gap-x-6 gap-y-0.5 sm:mt-10 sm:gap-x-9">
+            {DESTINOS.map((d, i) => (
+              <li key={d.id}>
+                <button
+                  type="button"
+                  aria-pressed={i === atual}
+                  onClick={() => escolher(i)}
+                  onPointerEnter={(e) => e.pointerType === "mouse" && escolher(i)}
+                  onFocus={() => escolher(i)}
+                  className={cn(
+                    "foco py-1.5 font-display text-[30px] leading-[36px] font-extrabold transition-colors duration-200 sm:text-[46px] sm:leading-[54px]",
+                    i === atual ? "text-laranja" : "text-white/75 hover:text-white",
                   )}
-                </div>
-                <div className="p-3">
-                  <p className="truncate text-body font-semibold text-fg">{d.nome}</p>
-                  <p className="truncate text-body-2 text-muted">{d.pais}</p>
-                  <p className="mt-2 inline-flex items-center gap-1 text-caption font-medium text-blue-fg">
-                    <ShieldCheck className="size-3.5 shrink-0" />
-                    <span>
-                      <span className="num">{d.verificadas}</span> atrações verificadas
-                    </span>
-                  </p>
-                </div>
-              </Card>
-            </li>
-          ))}
-        </ul>
-
-        <div className="mt-4 flex flex-col items-start gap-4 rounded-card border border-dashed border-line-strong p-4 sm:flex-row sm:items-center sm:justify-between">
-          <div className="flex items-start gap-3">
-            <span className="inline-flex size-9 shrink-0 items-center justify-center rounded-tile border border-line bg-surface-2 text-fg shadow-xs">
-              <MapPinPlus className="size-4" />
-            </span>
-            <div>
-              <p className="text-body font-semibold text-fg">Sua cidade não está aqui?</p>
-              <p className="mt-0.5 text-body-2 text-muted">O roteiro sai do mesmo jeito, com lugares de fontes como o Google Maps e o OpenStreetMap.</p>
-            </div>
-          </div>
-          <Button onClick={irParaCadastro} className="max-sm:h-10 max-sm:w-full">
-            Montar meu roteiro
-          </Button>
+                >
+                  {d.nome}
+                </button>
+              </li>
+            ))}
+          </ul>
+        </div>
+        <div className="rounded-[20px] bg-white p-6 text-azul">
+          <p className="font-display text-[72px] leading-[68px] font-extrabold num">{cidade.verificadas}</p>
+          <p className="mt-2 text-[17px] leading-[25px]">
+            atrações conferidas em <b className="font-semibold">{cidade.nome}</b>: lugar, horário, ingresso e uma dica de quem conhece.
+          </p>
+          <p className="mt-3 text-[15px] leading-[22px] text-[#4b4670]">Sua cidade não está aqui? O roteiro sai do mesmo jeito.</p>
+          <Chamada texto="Montar meu roteiro" cor="azul" className="mt-5 w-full" />
         </div>
       </Container>
     </section>

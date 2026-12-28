@@ -1,12 +1,6 @@
 import type { ModoTrecho } from "@/conteudo/exemplo-paris";
-import { num } from "./format";
 
 /* Formatadores de texto do roteiro (os mesmos jeitos de escrever do app). */
-
-/** 1,2 km · 850 m */
-export function distancia(km: number): string {
-  return km < 1 ? `${Math.round(km * 1000)} m` : `${num(km, 1)} km`;
-}
 
 /** 12 min · 1 h 05 min */
 export function duracao(min: number): string {

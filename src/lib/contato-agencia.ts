@@ -21,13 +21,18 @@ const API = (import.meta.env.VITE_LISTA_ESPERA_API ?? "").trim().replace(/\/+$/,
 const TEMPO_LIMITE_MS = 15000;
 
 let aberto = false;
+let agenciaInformada = "";
 const ouvintes = new Set<() => void>();
 const avisar = () => ouvintes.forEach((f) => f());
 
-export function abrirContatoAgencia() {
+/** `agencia`: o nome que a pessoa já escreveu na página */
+export function abrirContatoAgencia(agencia = "") {
+  agenciaInformada = agencia;
   aberto = true;
   avisar();
 }
+
+export const nomeInformado = () => agenciaInformada;
 
 export function fecharContatoAgencia() {
   aberto = false;

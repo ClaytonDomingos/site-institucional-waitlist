@@ -1,43 +1,39 @@
 import { Cabecalho } from "@/components/secoes/Cabecalho";
-import { Hero } from "@/components/secoes/Hero";
-import { ComoFunciona } from "@/components/secoes/ComoFunciona";
+import { Abertura } from "@/components/secoes/Abertura";
 import { Comparativo } from "@/components/secoes/Comparativo";
-import { Assistente, Ingressos } from "@/components/secoes/Destaques";
-import { ModoViagem } from "@/components/secoes/ModoViagem";
-import { MaisRecursos } from "@/components/secoes/MaisRecursos";
+import { VejaOApp } from "@/components/secoes/VejaOApp";
 import { Destinos } from "@/components/secoes/Destinos";
+import { ModoViagem } from "@/components/secoes/ModoViagem";
 import { Planos } from "@/components/secoes/Planos";
 import { Agencias } from "@/components/secoes/Agencias";
 import { Duvidas } from "@/components/secoes/Duvidas";
-import { Comecar } from "@/components/secoes/Comecar";
 import { Rodape } from "@/components/secoes/Rodape";
 
 /* ---------------------------------------------------------------------------
-   O site é uma página só, na ordem da venda: a promessa com a prova (vídeo e
-   mapa), como funciona, por que vale a pena, o que surpreende (ingressos, modo
-   viagem, assistente), o que já é grátis, onde funciona, quanto custa,
-   agências, dúvidas e o convite final.
+   O site é uma página só, na ordem da venda: o Dia 1 em Paris acontecendo na
+   maquete, por que vale a pena, o app em vídeo, onde funciona, o que ele faz
+   quando o plano muda, quanto custa, agências, dúvidas e o convite final.
 --------------------------------------------------------------------------- */
 
 export function Inicio() {
   return (
-    <div className="min-h-full bg-bg">
+    <>
+      <a href="#depois-da-abertura" className="pular botao botao-laranja">
+        Pular a abertura
+      </a>
       <Cabecalho />
       <main>
-        <Hero />
-        <ComoFunciona />
+        <Abertura />
+        <span id="depois-da-abertura" tabIndex={-1} />
         <Comparativo />
-        <Ingressos />
-        <ModoViagem />
-        <Assistente />
-        <MaisRecursos />
+        <VejaOApp />
         <Destinos />
+        <ModoViagem />
         <Planos />
         <Agencias />
         <Duvidas />
-        <Comecar />
       </main>
       <Rodape />
-    </div>
+    </>
   );
 }

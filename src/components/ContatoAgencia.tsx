@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { CircleCheck, Send } from "lucide-react";
 import { EQUIPE_AGENCIA, VIAGENS_AGENCIA, type EquipeAgencia, type PedidoContato, type ViagensAgencia } from "@/conteudo/contato-agencia";
 import { Button, Field, Input, Modal, Note, Select, Textarea } from "@/components/ui";
-import { enviarContato, fecharContatoAgencia, useContatoAgenciaAberto } from "@/lib/contato-agencia";
+import { enviarContato, fecharContatoAgencia, nomeInformado, useContatoAgenciaAberto } from "@/lib/contato-agencia";
 import { useEmailContato } from "@/lib/email-contato";
 import { emailValido, fmtTelefone, telefoneValido } from "@/lib/validar";
 
@@ -43,7 +43,10 @@ export function ContatoAgencia() {
       setTentou(false);
       setEnviado(false);
     }
-    if (aberto) setFalha(null);
+    if (aberto) {
+      setFalha(null);
+      if (nomeInformado()) set("agencia", nomeInformado());
+    }
   }, [aberto]);
 
   const enviar = async () => {
