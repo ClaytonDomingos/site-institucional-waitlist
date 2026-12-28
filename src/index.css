@@ -892,34 +892,6 @@ section[id] {
 .linha-do-dia button:focus-visible {
   outline: 3px solid var(--azul);
 }
-@media (max-width: 639px) {
-  /* no celular, a linha vira sete pontos */
-  .linha-do-dia {
-    background: none;
-    padding: 0;
-    box-shadow: none;
-  }
-  .linha-do-dia button {
-    height: 28px;
-    min-width: 34px;
-  }
-  .linha-do-dia button span {
-    width: 24px;
-    height: 6px;
-    overflow: hidden;
-    border-radius: 9px;
-    background: #ffffff;
-    box-shadow: 0 0 0 1px rgb(11 1 82 / 0.35);
-    color: transparent;
-  }
-  .linha-do-dia button[aria-current],
-  .linha-do-dia button:hover {
-    background: none;
-  }
-  .linha-do-dia button[aria-current] span {
-    background: var(--laranja);
-  }
-}
 
 /* ---- comparativo: o risco que se desenha ---- */
 .risco {

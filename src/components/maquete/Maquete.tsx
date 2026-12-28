@@ -59,12 +59,14 @@ export function Maquete({
     let visivel = true;
     let ultimo = "";
     let saiu = "";
+    /** metade da largura de cada nome, medida uma vez */
+    const metades: number[] = [];
     let [l, a] = [canvas.clientWidth, canvas.clientHeight];
     const mouse = { x: 0, alvo: 0 };
 
     const alvoDaRolagem = () => {
       const r = secao.current!.getBoundingClientRect();
-      const p = Math.min(1, Math.max(0, -r.top / Math.max(1, r.height - window.innerHeight))) * ULTIMO;
+      const p = Math.min(1, Math.max(0, -r.top / Math.max(1, r.height - a))) * ULTIMO;
       return quieto ? Math.round(p) : p;
     };
     let p = alvoDaRolagem();
@@ -73,7 +75,9 @@ export function Maquete({
     const informar = () => {
       const i = Math.min(ULTIMO - 1, Math.floor(p));
       const f = p - i;
-      const chave = f < 0.36 ? `${i}|0` : f > 0.68 ? `${i + 1}|0` : `${i + 1}|1`;
+      /* da capa ao hotel e do cruzeiro à noite não há trajeto para mostrar: o texto entra logo */
+      const chega = i === 0 ? 0.3 : i === ULTIMO - 1 ? 0.45 : 0.66;
+      const chave = f < Math.min(0.36, chega) ? `${i}|0` : f > chega ? `${i + 1}|0` : `${i + 1}|1`;
       /* direto no elemento: uma variável no palco refaria o estilo de tudo dentro dele a cada quadro */
       const saida = Math.min(0.3, p).toFixed(3);
       if (saida !== saiu && textoCapa.current) {
@@ -150,10 +154,16 @@ export function Maquete({
         const t = cena!.naTela(pino.x, pino.y, pino.z);
         el.style.transform = `translate(${t.x.toFixed(1)}px, ${t.y.toFixed(1)}px)`;
         el.dataset.fora = String(!t.visivel);
+        /* perto da beirada, o nome anda para dentro e não corta */
+        const caixa = el.firstElementChild as HTMLElement;
+        const m = (metades[i] ??= caixa.offsetWidth / 2) + 10;
+        const dentro = Math.min(Math.max(t.x, m), l - m) - t.x;
+        caixa.style.translate = `${t.visivel ? dentro.toFixed(1) : 0}px`;
       });
       if (trecho.current) {
         const t = cena.naTela(...cena.viajante());
-        trecho.current.style.transform = `translate(${Math.min(l - 90, Math.max(90, t.x)).toFixed(1)}px, ${Math.min(a - 60, Math.max(120, t.y)).toFixed(1)}px)`;
+        const m = trecho.current.textContent!.length > 14 ? 150 : 90; // "15 min de transporte público" é bem mais larga
+        trecho.current.style.transform = `translate(${Math.min(l - m, Math.max(m, t.x)).toFixed(1)}px, ${Math.min(a - 60, Math.max(120, t.y)).toFixed(1)}px)`;
       }
     };
     quadro = requestAnimationFrame(laco);
