@@ -5,6 +5,7 @@ import { HTTPException } from "hono/http-exception";
 import { secureHeaders } from "hono/secure-headers";
 import { serveStatic } from "@hono/node-server/serve-static";
 import type { Banco } from "./banco.js";
+import { criarBuscaDeCidades } from "./cidades.js";
 import { validarContato, type Contato } from "./validar.js";
 
 /* ---------------------------------------------------------------------------
@@ -25,6 +26,9 @@ import { validarContato, type Contato } from "./validar.js";
    GET  /api/planos             nome e preço dos planos do viajante e roteiros
                                 grátis do cadastro, os do painel do app (null se
                                 a API do app não responder)
+   GET  /api/cidades?q=         cidades do mundo pelo nome, para a página de anúncio
+                                (OpenStreetMap, sem custo; ver cidades.ts)
+   GET  /lp                 a página de anúncio (dist/lp.html)
    GET  /*                      o site (dist/)
 --------------------------------------------------------------------------- */
 
@@ -37,6 +41,8 @@ export interface Config {
   pastaSite?: string;
   /** endereço da API do app (ex.: https://api.exemplo.com); sem ele, o contato de agência responde 503 */
   appApi?: string;
+  /** como o servidor se apresenta ao OpenStreetMap na busca de cidades */
+  agente?: string;
   /** troca o fetch nos testes */
   buscar?: typeof fetch;
 }
@@ -50,6 +56,9 @@ const TEMPO_APP_MS = 10_000;
 const CONFIG_VALE_MS = 5 * 60 * 1000;
 const CONFIG_FALHOU_MS = 30 * 1000;
 const ERRO_CONTATO = "Não conseguimos enviar o pedido agora. Tente de novo em alguns minutos.";
+
+/** buscas de cidade por IP a cada 10 minutos (a página pesquisa enquanto a pessoa digita) */
+const CIDADES_POR_IP = 120;
 
 const DEZ_MINUTOS = 10 * 60 * 1000;
 
@@ -118,7 +127,9 @@ function planoDoApp(planos: unknown, id: string): PlanoDoApp | null {
 export function criarApp(sql: Banco, cfg: Config) {
   const app = new Hono();
   const limiteContato = criarLimite(Math.min(CONTATOS_POR_IP, cfg.limitePorIp));
+  const limiteCidades = criarLimite(CIDADES_POR_IP);
   const buscar = cfg.buscar ?? fetch;
+  const cidadesPorNome = criarBuscaDeCidades(buscar, cfg.agente ?? "trip-planner-site/1.0");
   const leadsDoApp = cfg.appApi ? `${cfg.appApi.replace(/\/+$/, "")}/api/v1/publico/leads` : undefined;
 
   /** Repassa o pedido à API do app, de servidor para servidor. Nos logs vai só o status, nunca os dados de quem pediu. */
@@ -195,6 +206,20 @@ export function criarApp(sql: Banco, cfg: Config) {
     return c.json(planos);
   });
 
+  app.get("/api/cidades", async (c) => {
+    const q = (c.req.query("q") ?? "").trim();
+    if (q.length < 3 || q.length > 60) return c.json({ cidades: [] });
+    if (!limiteCidades(ipDe(c))) return c.json({ erro: "Muitas buscas seguidas. Tente de novo em alguns minutos." }, 429);
+    try {
+      const cidades = await cidadesPorNome(q);
+      c.header("Cache-Control", "public, max-age=3600");
+      return c.json({ cidades });
+    } catch (erro) {
+      console.error("[api] busca de cidades:", erro instanceof Error ? erro.message : "");
+      return c.json({ erro: "A busca de cidades não respondeu. Tente de novo." }, 503);
+    }
+  });
+
   if (cfg.admin) {
     app.get("/api/lista-espera.csv", basicAuth({ username: cfg.admin.usuario, password: cfg.admin.senha, realm: "Lista de espera" }), async (c) => {
       const linhas = await sql`
@@ -221,6 +246,8 @@ export function criarApp(sql: Banco, cfg: Config) {
   if (cfg.pastaSite) {
     /* arquivos de dist/assets têm hash no nome: podem ficar em cache para sempre; o resto, não */
     const cache = (_arquivo: string, c: Context) => c.header("Cache-Control", c.req.path.startsWith("/assets/") ? "public, max-age=31536000, immutable" : "no-cache");
+    app.get("/lp/", (c) => c.redirect(`/lp${new URL(c.req.url).search}`, 301));
+    app.get("/lp", serveStatic({ path: `${cfg.pastaSite}/lp.html`, onFound: cache }));
     app.use("/*", serveStatic({ root: cfg.pastaSite, onFound: cache }));
     app.get("*", serveStatic({ path: `${cfg.pastaSite}/index.html`, onFound: cache }));
   }

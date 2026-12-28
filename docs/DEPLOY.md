@@ -9,6 +9,7 @@ O site e a API (Hono, `api/`) rodam num serviço só no **Railway**, com um **Po
 | `GET /api/saude` | responde `{"ok":true}` se o banco responde (healthcheck do Railway) |
 | `GET /api/planos` | nome e preço do mensal, do anual e do avulso, e os roteiros grátis do cadastro, lidos do painel do app (guardados por 5 minutos). `null` se o app não responder: o site mostra o `PRECOS_RESERVA` |
 | `GET /api/contato` | o e-mail de contato do painel do app. `null` se o app não responder: o site mostra o `EMPRESA.email` |
+| `GET /api/cidades?q=` | cidades do mundo para a página `/lp`, do OpenStreetMap (grátis, sem chave; guardadas por 24 h). 120 buscas por IP a cada 10 minutos |
 | `POST /api/contato-agencia` | "Falar com a gente" das agências: confere o pedido e repassa ao app, que manda o e-mail e guarda o lead. 5 pedidos por IP a cada 10 minutos |
 | `GET /lista-de-espera` | os links antigos (anúncios, bio do Instagram) vão para o cadastro do app |
 | `GET /api/lista-espera.csv` | quem se inscreveu na lista de espera. Pede usuário e senha (`ADMIN_USUARIO` / `ADMIN_SENHA`) |

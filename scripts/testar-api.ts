@@ -242,6 +242,45 @@ await caso("planos: preços e roteiros grátis vêm do painel do app, numa leitu
   esperar((await ler(app)) === nada, "sem APP_API_URL");
 });
 
+/* ----------------------------- busca de cidades (/lp) ----------------------------- */
+
+const LONDRINA = { geometry: { coordinates: [-51.16, -23.31] }, properties: { osm_type: "R", osm_id: 298000, osm_value: "city", name: "Londrina", state: "Paraná", countrycode: "BR" } };
+const pedir = async (a: typeof app, q: string, ip = "201.7.1.1") => {
+  const r = await a.request(`/api/cidades?q=${encodeURIComponent(q)}`, { headers: { "x-forwarded-for": ip } });
+  return { status: r.status, corpo: (await r.json()) as { cidades?: Array<{ osmRef: string; nome: string; pais: string }> } };
+};
+
+await caso("cidades: vem do Photon, sem o que o app não aceita, e a busca repetida não consulta de novo", async () => {
+  const urls: string[] = [];
+  const praia = { ...LONDRINA, properties: { ...LONDRINA.properties, osm_id: 9, osm_value: "beach" } };
+  const mapa = (async (url: string | URL | Request) => (urls.push(String(url)), Response.json({ features: [LONDRINA, LONDRINA, praia, {}] }))) as typeof fetch;
+  const a = criarApp(sql, { limitePorIp: 5, buscar: mapa });
+  const { status, corpo } = await pedir(a, "Londrina");
+  esperar(status === 200 && corpo.cidades?.length === 1 && corpo.cidades[0].osmRef === "R298000" && corpo.cidades[0].pais === "Brasil", JSON.stringify(corpo));
+  await pedir(a, "  londrina ");
+  esperar(urls.length === 1 && urls[0].startsWith("https://photon.komoot.io/"), urls.join());
+  esperar((await pedir(a, "lo")).corpo.cidades?.length === 0 && urls.length === 1, "pesquisou com 2 letras");
+  esperar(!urls.some((u) => /google/i.test(u)), "chamou o Google");
+});
+
+await caso("cidades: sem resultado no Photon tenta o Nominatim; os dois fora do ar respondem 503", async () => {
+  const item = { osm_type: "relation", osm_id: 175905, addresstype: "city", name: "Nova York", lat: "40.71", lon: "-74.0", address: { country_code: "us" } };
+  const mapa = (async (url: string | URL | Request) => Response.json(String(url).includes("photon") ? { features: [] } : [item])) as typeof fetch;
+  const { corpo } = await pedir(criarApp(sql, { limitePorIp: 5, buscar: mapa }), "nova york");
+  esperar(corpo.cidades?.[0]?.osmRef === "R175905", JSON.stringify(corpo));
+  const fora = (async () => {
+    throw new TypeError("fetch failed");
+  }) as typeof fetch;
+  esperar((await pedir(criarApp(sql, { limitePorIp: 5, buscar: fora }), "roma")).status === 503, "não respondeu 503");
+});
+
+await caso("cidades: limite por IP", async () => {
+  const a = criarApp(sql, { limitePorIp: 5, buscar: (async () => Response.json({ features: [LONDRINA] })) as typeof fetch });
+  let ultimo = 200;
+  for (let i = 0; i < 121; i++) ultimo = (await pedir(a, "londrina", "201.7.7.7")).status;
+  esperar(ultimo === 429, `status ${ultimo}`);
+});
+
 await sql.end();
 await servidor.stop();
 await db.close();

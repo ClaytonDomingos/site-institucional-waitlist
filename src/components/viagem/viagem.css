@@ -1,0 +1,96 @@
+/* A página de anúncio (/lp). Escrita para o celular; o computador só ganha espaço.
+   A foto nunca fica atrás de texto ou de campo: ela mora dentro da janela do avião. */
+.titulo-pergunta {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: clamp(32px, 9.4vw, 40px);
+  line-height: 1.02;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+@media (min-width: 1024px) {
+  .titulo-pergunta {
+    font-size: clamp(44px, 4.4vw, 64px);
+  }
+}
+
+/* ---- a janela do avião ---- */
+.janela {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 100 / 134;
+  border-radius: 46% / 35%;
+  background: var(--gelo);
+  box-shadow: inset 0 0 0 1px rgb(19 1 124 / 0.08);
+  transition: background-color 200ms;
+}
+.janela-vidro {
+  position: relative;
+  display: block;
+  width: 90%;
+  height: 92.5%;
+  overflow: hidden;
+  border-radius: 45% / 34%;
+  background: #cfd5f3;
+  /* o Safari só recorta o que se move com uma camada própria */
+  isolation: isolate;
+}
+.janela-vidro img {
+  height: 100%;
+  width: 100%;
+  object-fit: cover;
+  transition: transform 500ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+/* a persiana: fechada ao chegar, sobe uma vez */
+.janela-vidro::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(#f7f8fe, #dfe3f7 88%, #c3caec 88%, #c3caec 90%, #eceefb 90%);
+  transform: translateY(-101%);
+  animation: persiana 900ms cubic-bezier(0.65, 0, 0.2, 1) both;
+  animation-delay: calc(180ms + var(--ordem, 0) * 80ms);
+}
+@keyframes persiana {
+  from {
+    transform: none;
+  }
+}
+button:hover > .janela,
+button:active > .janela {
+  background: var(--laranja);
+}
+button:hover > .janela img {
+  transform: scale(1.04);
+}
+@media (prefers-reduced-motion: reduce) {
+  .janela-vidro::after {
+    animation: none;
+  }
+}
+
+/* ---- as opções: linha branca, foto pequena ao lado ---- */
+.opcao {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  border-radius: 18px;
+  background: #ffffff;
+  box-shadow: inset 0 0 0 1.5px rgb(19 1 124 / 0.16);
+  text-align: left;
+  cursor: pointer;
+  transition:
+    background-color 160ms,
+    box-shadow 160ms,
+    transform 160ms;
+}
+.opcao:hover {
+  box-shadow: inset 0 0 0 1.5px var(--azul);
+}
+.opcao:active {
+  transform: scale(0.98);
+}
+.opcao[aria-pressed="true"] {
+  background: #fff5e2;
+  box-shadow: inset 0 0 0 2.5px var(--laranja);
+}

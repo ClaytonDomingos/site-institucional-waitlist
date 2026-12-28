@@ -14,6 +14,8 @@ import { criarApp } from "./app.js";
    APP_API_URL     endereço da API do app; no Railway, sem a variável, vale APP_API_PADRAO. O
                    "Falar com a gente" das agências é repassado para ela, que manda o e-mail e
                    guarda o lead. O e-mail de contato e os preços do site também vêm dela
+   OSM_AGENTE      como o servidor se apresenta ao OpenStreetMap na busca de cidades da página de
+                   anúncio (nome do site e um contato, como pede a política deles)
    PG_MAX          conexões com o banco (padrão 5; o pnpm db:local aceita 1)
    PORT            o Railway define sozinho (local: 8787)
 --------------------------------------------------------------------------- */
@@ -41,6 +43,7 @@ const app = criarApp(sql, {
   limitePorIp: Number(env.LIMITE_POR_IP) || 5,
   pastaSite,
   appApi,
+  agente: env.OSM_AGENTE || undefined,
 });
 
 const porta = Number(env.PORT) || 8787;
