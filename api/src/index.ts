@@ -10,9 +10,10 @@ import { criarApp } from "./app.js";
    Variáveis (no Railway, em Variables do serviço):
    DATABASE_URL    obrigatória. No Railway: ${{Postgres.DATABASE_URL}}
    ADMIN_SENHA     libera o CSV em /api/lista-espera.csv (usuário: ADMIN_USUARIO, padrão admin)
-   LIMITE_POR_IP   inscrições por IP a cada 10 minutos (padrão 10)
-   APP_API_URL     endereço da API do app (ex.: https://api.sejaseuguia.com). O "Falar com a gente"
-                   das agências é repassado para ela, que manda o e-mail e guarda o lead
+   LIMITE_POR_IP   pedidos de contato por IP a cada 10 minutos (padrão e máximo: 5)
+   APP_API_URL     endereço da API do app; no Railway, sem a variável, vale APP_API_PADRAO. O
+                   "Falar com a gente" das agências é repassado para ela, que manda o e-mail e
+                   guarda o lead. O e-mail de contato e os preços do site também vêm dela
    PG_MAX          conexões com o banco (padrão 5; o pnpm db:local aceita 1)
    PORT            o Railway define sozinho (local: 8787)
 --------------------------------------------------------------------------- */
@@ -29,13 +30,15 @@ console.log(`[api] banco pronto (${migracoes.join(", ")})`);
 
 const pastaSite = existsSync("dist/index.html") ? "./dist" : undefined;
 if (!pastaSite) console.log("[api] sem dist/: servindo só a API (rode pnpm build para servir o site junto)");
-const appApi = /^https?:\/\//.test(env.APP_API_URL ?? "") ? env.APP_API_URL : undefined;
+/* fora do Railway não há padrão: um teste do formulário no computador viraria um lead de verdade */
+const APP_API_PADRAO = "https://api.sejaseuguia.com";
+const appApi = /^https?:\/\//.test(env.APP_API_URL ?? "") ? env.APP_API_URL : env.RAILWAY_ENVIRONMENT_NAME ? APP_API_PADRAO : undefined;
 if (!appApi) console.log("[api] sem APP_API_URL: o contato de agência (/api/contato-agencia) responde 503");
 if (!env.ADMIN_SENHA) console.log("[api] sem ADMIN_SENHA: o CSV em /api/lista-espera.csv fica desligado");
 
 const app = criarApp(sql, {
   admin: env.ADMIN_SENHA ? { usuario: env.ADMIN_USUARIO || "admin", senha: env.ADMIN_SENHA } : undefined,
-  limitePorIp: Number(env.LIMITE_POR_IP) || 10,
+  limitePorIp: Number(env.LIMITE_POR_IP) || 5,
   pastaSite,
   appApi,
 });

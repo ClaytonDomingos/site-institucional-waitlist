@@ -23,8 +23,8 @@ export function TituloSecao({
   return (
     <div className={cn("max-w-2xl", className)}>
       {rotulo && <p className="mb-2 text-body-2 font-medium text-muted">{rotulo}</p>}
-      <h2 className="text-[28px] leading-[34px] font-semibold text-fg sm:text-[34px] sm:leading-[40px]">{titulo}</h2>
-      {subtitulo && <p className="mt-3 text-headline font-normal text-muted">{subtitulo}</p>}
+      <h2 className="text-[28px] leading-[34px] font-semibold text-balance text-fg sm:text-[34px] sm:leading-[40px]">{titulo}</h2>
+      {subtitulo && <p className="mt-3 text-headline font-normal text-pretty text-muted">{subtitulo}</p>}
     </div>
   );
 }

@@ -1,18 +1,22 @@
 import { Cabecalho } from "@/components/secoes/Cabecalho";
 import { Hero } from "@/components/secoes/Hero";
-import { Funcionalidades, MaisFuncionalidades } from "@/components/secoes/Funcionalidades";
+import { ComoFunciona } from "@/components/secoes/ComoFunciona";
+import { Comparativo } from "@/components/secoes/Comparativo";
+import { Assistente, Ingressos } from "@/components/secoes/Destaques";
 import { ModoViagem } from "@/components/secoes/ModoViagem";
-import { Agencias } from "@/components/secoes/Agencias";
+import { MaisRecursos } from "@/components/secoes/MaisRecursos";
 import { Destinos } from "@/components/secoes/Destinos";
 import { Planos } from "@/components/secoes/Planos";
-import { ListaEspera } from "@/components/secoes/ListaEspera";
+import { Agencias } from "@/components/secoes/Agencias";
 import { Duvidas } from "@/components/secoes/Duvidas";
+import { Comecar } from "@/components/secoes/Comecar";
 import { Rodape } from "@/components/secoes/Rodape";
 
 /* ---------------------------------------------------------------------------
-   O site é uma página só. A ordem conta a história do produto: a promessa
-   (mapa correto), o que ele faz, para agências, onde funciona,
-   quanto custa e, por fim, a lista de espera.
+   O site é uma página só, na ordem da venda: a promessa com a prova (vídeo e
+   mapa), como funciona, por que vale a pena, o que surpreende (ingressos, modo
+   viagem, assistente), o que já é grátis, onde funciona, quanto custa,
+   agências, dúvidas e o convite final.
 --------------------------------------------------------------------------- */
 
 export function Inicio() {
@@ -21,14 +25,17 @@ export function Inicio() {
       <Cabecalho />
       <main>
         <Hero />
-        <Funcionalidades />
+        <ComoFunciona />
+        <Comparativo />
+        <Ingressos />
         <ModoViagem />
-        <MaisFuncionalidades />
-        <Agencias />
+        <Assistente />
+        <MaisRecursos />
         <Destinos />
         <Planos />
-        <ListaEspera />
+        <Agencias />
         <Duvidas />
+        <Comecar />
       </main>
       <Rodape />
     </div>

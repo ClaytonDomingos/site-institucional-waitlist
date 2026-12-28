@@ -1,16 +1,17 @@
 import { Menu } from "lucide-react";
-import { SECOES } from "@/conteudo/site";
+import { SECOES, URL_ENTRAR } from "@/conteudo/site";
 import { Button, Dropdown, IconButton, type MenuItem } from "@/components/ui";
 import { Marca, ThemeToggle } from "@/components/layout";
 import { Container, rolarPara } from "@/components/base";
-import { irParaLista } from "@/lib/rota-lista";
+import { irParaCadastro } from "@/lib/app";
 
-/** Cabeçalho fixo: marca, âncoras das seções, tema e a chamada para a lista de espera. */
+/** Cabeçalho fixo: marca, âncoras das seções, tema e a entrada do app (entrar e criar conta). */
 export function Cabecalho() {
   const itensMenu: MenuItem[] = [
     ...SECOES.map((s) => ({ label: s.label, onClick: () => rolarPara(s.id) })),
     { divider: true },
-    { label: "Entrar na lista de espera", onClick: () => irParaLista() },
+    { label: "Criar conta grátis", onClick: irParaCadastro },
+    { label: "Entrar", onClick: () => window.location.assign(URL_ENTRAR) },
   ];
 
   return (
@@ -24,7 +25,7 @@ export function Cabecalho() {
               key={s.id}
               type="button"
               onClick={() => rolarPara(s.id)}
-              className="focus-ring h-8 rounded-tile px-3 text-body font-medium text-muted transition-colors hover:bg-surface-hover hover:text-fg"
+              className="focus-ring h-8 rounded-tile px-2 text-body font-medium whitespace-nowrap text-muted transition-colors xl:px-3 hover:bg-surface-hover hover:text-fg"
             >
               {s.label}
             </button>
@@ -35,10 +36,16 @@ export function Cabecalho() {
           <span className="hidden sm:contents">
             <ThemeToggle compact />
           </span>
-          {/* abaixo de 360 px o logo e o botão não cabem juntos: a chamada fica no menu */}
-          <span className="contents max-[359px]:hidden">
-            <Button variant="primary" onClick={() => irParaLista()} className="max-sm:h-10">
-              Entrar na lista
+          <a
+            href={URL_ENTRAR}
+            className="focus-ring hidden h-8 items-center rounded-tile px-3 text-body font-medium text-fg transition-colors hover:bg-surface-hover sm:inline-flex"
+          >
+            Entrar
+          </a>
+          {/* abaixo de 380 px o logo e o botão não cabem juntos: a chamada fica no menu */}
+          <span className="contents max-[379px]:hidden">
+            <Button variant="primary" onClick={irParaCadastro} className="max-sm:h-10">
+              Começar grátis
             </Button>
           </span>
           <span className="lg:hidden">

@@ -1,9 +1,8 @@
 import { Mail } from "lucide-react";
-import { EMPRESA, SECOES, SLOGAN } from "@/conteudo/site";
+import { EMPRESA, SECOES, SLOGAN, URL_CADASTRO, URL_ENTRAR } from "@/conteudo/site";
 import { Marca, ThemeToggle } from "@/components/layout";
 import { Container, rolarPara } from "@/components/base";
 import { useEmailContato } from "@/lib/email-contato";
-import { irParaLista } from "@/lib/rota-lista";
 
 const LINK = "focus-ring rounded-badge text-muted hover:text-fg hover:underline";
 
@@ -33,9 +32,14 @@ export function Rodape() {
               </li>
             ))}
             <li>
-              <button type="button" onClick={() => irParaLista()} className={LINK}>
-                Lista de espera
-              </button>
+              <a href={URL_CADASTRO} className={LINK}>
+                Criar conta
+              </a>
+            </li>
+            <li>
+              <a href={URL_ENTRAR} className={LINK}>
+                Entrar
+              </a>
             </li>
           </ul>
         </nav>

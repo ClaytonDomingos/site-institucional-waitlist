@@ -2,86 +2,93 @@ import { plural } from "@/lib/format";
 import { foto } from "./imagens";
 
 /* ---------------------------------------------------------------------------
-   Conteúdo do site: marca, funcionalidades, empresa, números, destinos,
-   planos e dúvidas. Números e preços são os da base do app: 10 destinos
-   publicados, 157 atrações verificadas e os planos do viajante (Mensal e
-   Anual, os mesmos de /admin/planos). O plano de agência é sob medida, sem
-   preço de tabela: a agência fala com a gente pelo formulário de contato.
+   Conteúdo do site: marca, passos, comparativo, destaques, recursos, empresa,
+   destinos, planos e dúvidas. Os números são os da base do app: 10 cidades
+   verificadas, com 157 atrações (o app monta roteiro em qualquer cidade).
+   Preços e roteiros grátis vêm do painel do app (lib/precos.ts). O plano de
+   agência é sob medida, sem preço de tabela: a agência fala com a gente pelo
+   formulário de contato. O que o site promete tem de existir no app.
    Quando a base mudar, atualize aqui. Não espalhe esses dados pelas seções.
 --------------------------------------------------------------------------- */
 
 /** nome do produto, como nos criativos da campanha (no protótipo do app, "Meu Guia") */
 export const MARCA = "Seja Seu Guia";
 
+/** o app, aberto ao público */
+export const URL_APP = "https://sejaseuguia.com";
+export const URL_CADASTRO = `${URL_APP}/cadastro`;
+export const URL_ENTRAR = `${URL_APP}/login`;
+
 /** o fecho da campanha (último criativo) */
 export const SLOGAN = { titulo: "O mundo do seu jeito", texto: "Planeje, explore, descubra e compartilhe experiências." };
 
-export type IdFuncionalidade = "personalizado" | "mapa" | "ajustes" | "assistente" | "foto" | "compartilhar";
+export type IdPasso = "conte" | "receba" | "leve";
 
-/** As 6 funcionalidades principais, na ordem dos criativos da campanha. Título e resumo são os dos
- *  criativos (sem o ponto de exclamação; "Perdida?" virou "Se perder?"); os itens dizem como funciona no app. */
-export const FUNCIONALIDADES: Array<{ id: IdFuncionalidade; titulo: string; resumo: string; itens: string[] }> = [
-  {
-    id: "personalizado",
-    titulo: "Seu roteiro, suas escolhas",
-    resumo: "Crie um roteiro personalizado de acordo com os seus interesses.",
-    itens: [
-      "Escolha destino, datas, quem vai, estilo, ritmo e orçamento em uns 2 minutos",
-      "O roteiro sai dia a dia, partindo do seu hotel e juntando o que fica perto",
-      "Só entram atrações conferidas, com horário e ingresso atualizados",
-    ],
-  },
-  {
-    id: "mapa",
-    titulo: "Se perder? Nunca mais",
-    resumo: "Acompanhe seu roteiro no mapa e encontre suas atrações com facilidade.",
-    itens: [
-      "O mapa de cada dia, com a rota saindo do hotel e o ponto azul de onde você está",
-      "Como chegar em cada trecho: a pé, metrô com a linha certa, táxi ou app",
-      "Um toque abre o caminho no Google Maps",
-    ],
-  },
-  {
-    id: "ajustes",
-    titulo: "Mudou de ideia? Tudo bem",
-    resumo: "Ajuste seus planos e deixe o roteiro se reorganizar automaticamente.",
-    itens: [
-      "Arraste uma parada para outro horário ou outro dia: horários e caminhos se refazem sozinhos",
-      "Troque uma atração por outra ali perto, do mesmo estilo",
-      "Não deu tempo? O que ficou para trás entra nos próximos dias, perto de onde você já vai estar",
-      "Você vê a prévia de cada mudança antes de aplicar",
-    ],
-  },
-  {
-    id: "assistente",
-    titulo: "Sua assistente de viagem",
-    resumo: "Tire dúvidas, receba dicas e descubra novas possibilidades com IA.",
-    itens: [
-      "Pergunte como numa conversa: onde comer, o que tem por perto, que horas fecha",
-      "Respostas com a dica de quem conhece o lugar e quanto os viajantes gastam ali",
-      "Sugestões para o seu dia, a partir de onde você está no roteiro",
-    ],
-  },
-  {
-    id: "foto",
-    titulo: "Fotografou? Descubra",
-    resumo: "Tire uma foto e conheça a história do lugar e suas curiosidades.",
-    itens: [
-      "Reconhece monumentos, igrejas e museus pela foto",
-      "História, curiosidades, horário, ingresso e a dica do especialista",
-      "Ouça a explicação em voz alta enquanto caminha",
-    ],
-  },
-  {
-    id: "compartilhar",
-    titulo: "Viajar junto começa no planejamento",
-    resumo: "Compartilhe seu roteiro com amigos e familiares e planeje experiências juntos.",
-    itens: [
-      "Mande o roteiro pelo WhatsApp: abre no celular de quem recebe, sem cadastro",
-      "Todo mundo vê os dias, o mapa, os horários e como chegar",
-      "Para quem prefere o papel, o PDF com letra grande e caixas para marcar",
-    ],
-  },
+/** Como funciona, em 3 passos. Tudo aqui é do roteiro grátis (nada do Premium). */
+export const PASSOS: Array<{ id: IdPasso; titulo: string; texto: string }> = [
+  { id: "conte", titulo: "Conte como é a viagem", texto: "Destino, datas, hotel e o que você gosta de fazer." },
+  { id: "receba", titulo: "Receba os dias prontos", texto: "Cada dia sai do seu hotel, com horários, trajetos e mapa." },
+  { id: "leve", titulo: "Leve no bolso", texto: "Abra no celular, mande para a família ou imprima." },
+];
+
+/** Planejar sozinho x com o app: cada par responde a uma dor. */
+export const COMPARATIVO = [
+  { antes: "Horas em blogs, vídeos e mapas soltos", depois: "O roteiro de cada dia pronto em minutos" },
+  { antes: "Vai e volta pela cidade sem necessidade", depois: "O que fica perto entra no mesmo dia" },
+  { antes: "Anotações perdidas no WhatsApp", depois: "Tudo num lugar só, no celular e no papel" },
+  { antes: "Mudou um passeio, refaz tudo à mão", depois: "Os horários se refazem sozinhos" },
+];
+
+export interface Destaque {
+  titulo: string;
+  texto: string;
+  itens: Array<{ titulo: string; texto: string }>;
+  /** a condição de uso: de quem é a venda ou de que plano é o recurso */
+  nota: string;
+}
+
+/** A venda é do parceiro: o app só leva até ele (src/lib/ofertas.ts do app). */
+export const INGRESSOS: Destaque = {
+  titulo: "Ingressos e passeios no dia certo",
+  texto: "Você vê o que dá para reservar em cada dia do roteiro, sem procurar site por site.",
+  itens: [
+    { titulo: "Ingressos", texto: "Das atrações que já estão no seu roteiro." },
+    { titulo: "Passeios e visitas guiadas", texto: "Opções no seu destino para completar o dia." },
+    { titulo: "Transfer", texto: "Do aeroporto até a sua hospedagem." },
+  ],
+  nota: "A compra é feita no site de parceiros como GetYourGuide e Civitatis. A oferta varia conforme o destino.",
+};
+
+/** O que a assistente faz está em src/domain/assistente/prompt.ts da API do app (não prometa tradução de cardápio). */
+export const ASSISTENTE: Destaque = {
+  titulo: "Um guia particular no seu bolso",
+  texto: "Fotografe um monumento ou uma obra de arte e ouça a história em português.",
+  itens: [
+    { titulo: "“O que é esta obra?”", texto: "A história e as curiosidades, sem alugar audioguia." },
+    { titulo: "“O que tem perto de mim?”", texto: "Sugestões a partir de onde você está." },
+    { titulo: "“Quanto já gastei?”", texto: "Ela conhece o seu roteiro e os gastos que você anotou." },
+  ],
+  nota: "A assistente com IA faz parte do Premium.",
+};
+
+/** A faixa escura do modo viagem. */
+export const MODO_VIAGEM = {
+  titulo: "Choveu? Atrasou? O roteiro se ajusta",
+  texto: "Durante a viagem, o app mostra onde você está e qual é a próxima parada.",
+  itens: ["O que ficou para trás entra nos próximos dias", "Mude a ordem, e os horários se refazem", "Um toque abre o caminho no Google Maps"],
+  nota: "O modo viagem faz parte do Premium.",
+};
+
+export type IdRecurso = "pdf" | "offline" | "compartilhar" | "cidades" | "ritmo" | "gastos";
+
+/** Só o que o plano Grátis tem: o título da seção promete isso (recursos pagos: src/lib/recursos.ts do app). */
+export const RECURSOS: Array<{ id: IdRecurso; titulo: string; texto: string }> = [
+  { id: "pdf", titulo: "PDF com letra grande", texto: "Para imprimir, com o mapa do dia e caixas para marcar." },
+  { id: "offline", titulo: "Abre sem internet", texto: "O roteiro fica salvo no seu celular." },
+  { id: "compartilhar", titulo: "Link para a família", texto: "Quem recebe abre sem criar conta." },
+  { id: "cidades", titulo: "Até 6 cidades", texto: "Tudo na mesma viagem, em até 30 dias." },
+  { id: "ritmo", titulo: "No seu ritmo", texto: "Tranquilo ou intenso, e com menos escadas se quiser." },
+  { id: "gastos", titulo: "Gastos da viagem", texto: "Anote e veja o total por categoria." },
 ];
 
 /** contato da empresa: é para este e-mail que chegam os pedidos das agências */
@@ -93,21 +100,19 @@ export const EMPRESA = {
 
 /** âncoras do cabeçalho e do rodapé, na ordem da página */
 export const SECOES = [
-  { id: "funcionalidades", label: "Funcionalidades" },
-  { id: "agencias", label: "Para agências" },
+  { id: "como-funciona", label: "Como funciona" },
   { id: "destinos", label: "Destinos" },
   { id: "planos", label: "Planos" },
+  { id: "agencias", label: "Para agências" },
   { id: "duvidas", label: "Dúvidas" },
 ] as const;
 
-/** roteiros grátis que todo cadastro ganha (quem entra pela lista de espera também) */
-export const ROTEIROS_GRATIS = 1;
-/** "1 roteiro grátis" / "2 roteiros grátis" */
-export const TEXTO_GRATIS = plural(ROTEIROS_GRATIS, "roteiro grátis", "roteiros grátis");
-/** "1 roteiro completo" / "2 roteiros completos" */
-export const TEXTO_GRATIS_COMPLETO = plural(ROTEIROS_GRATIS, "roteiro completo", "roteiros completos");
+/** "1 roteiro grátis" / "3 roteiros grátis" (a quantidade vem de usePrecos().roteirosGratis) */
+export const textoGratis = (n: number) => plural(n, "roteiro grátis", "roteiros grátis");
+/** "1 roteiro completo" / "3 roteiros completos" */
+export const textoGratisCompleto = (n: number) => plural(n, "roteiro completo", "roteiros completos");
 
-/** destinos publicados no lançamento, com o nº de atrações verificadas na base */
+/** cidades com atrações verificadas pelo especialista, e quantas (o app aceita qualquer outra cidade) */
 export const DESTINOS = [
   { id: "paris", nome: "Paris", pais: "França", verificadas: 39, capa: foto("1502602898657-3e91760cbb34", 800) },
   { id: "gramado-canela", nome: "Gramado e Canela", pais: "Brasil", verificadas: 22, capa: foto("1668717342589-722a71ddb579", 800) },
@@ -133,10 +138,12 @@ export interface Plano {
   destaque?: boolean;
 }
 
-/** nome e preço, em reais, dos planos pagos do viajante */
+/** o que vem do painel do app: nome e preço, em reais, dos planos pagos e os roteiros grátis do cadastro */
 export interface PrecosViajante {
   mensal: { nome: string; preco: number };
   anual: { nome: string; preco: number };
+  avulso: { nome: string; preco: number };
+  roteirosGratis: number;
 }
 
 /**
@@ -144,101 +151,107 @@ export interface PrecosViajante {
  * lib/precos.ts. Estes só aparecem enquanto a resposta não chega ou se o app não responder.
  */
 export const PRECOS_RESERVA: PrecosViajante = {
-  mensal: { nome: "Premium mensal", preco: 39.88 },
+  mensal: { nome: "Premium mensal", preco: 38.88 },
   anual: { nome: "Premium anual", preco: 188.88 },
+  avulso: { nome: "Roteiro avulso", preco: 8.88 },
+  roteirosGratis: 3,
 };
 
 export const reais = (n: number) => n.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
 
-export const planosViajante = ({ mensal, anual }: PrecosViajante): Plano[] => [
+const BASE = ["Mapa do roteiro e PDF com letra grande", "Link para compartilhar, sem cadastro"];
+const SO_PREMIUM = ["Assistente de viagem com IA e foto", "Modo viagem: você no mapa e dias que se reajustam"];
+const semPremium = SO_PREMIUM.map((label) => ({ label, included: false }));
+
+export const planosViajante = ({ mensal, anual, avulso, roteirosGratis }: PrecosViajante): Plano[] => [
   {
     id: "gratis",
     nome: "Grátis",
     preco: "R$ 0",
     periodo: "no cadastro",
-    descricao: "Para experimentar, sem cartão de crédito.",
-    recursos: [`${TEXTO_GRATIS} no cadastro`, "Mapa do roteiro e PDF com letra grande", "Como chegar em cada trecho", { label: "Mapa virtual do modo viagem", included: false }],
+    descricao: "Para testar, sem cartão.",
+    recursos: [textoGratis(roteirosGratis), ...BASE, ...semPremium],
+  },
+  {
+    /* o nome é fixo: na Stripe ele é um nome interno ("Roteiro Avulso B2C") */
+    id: "avulso",
+    nome: "Roteiro avulso",
+    preco: reais(avulso.preco),
+    periodo: "/roteiro",
+    descricao: "Para uma viagem. No PIX ou cartão.",
+    recursos: ["1 roteiro completo", ...BASE, ...semPremium],
   },
   {
     id: "mensal",
     nome: mensal.nome,
     preco: reais(mensal.preco),
     periodo: "/mês",
-    descricao: "Para quem planeja várias viagens.",
-    recursos: ["10 roteiros por mês", "Mapa do roteiro e PDF com letra grande", "Como chegar em cada trecho", "Mapa virtual do modo viagem incluso"],
+    descricao: "Cancele quando quiser.",
+    recursos: ["10 roteiros por mês", ...BASE, ...SO_PREMIUM],
   },
   {
     id: "anual",
     nome: anual.nome,
     preco: reais(anual.preco),
     periodo: "/ano",
-    descricao: `Tudo do mensal. Equivale a ${reais(anual.preco / 12)} por mês.`,
-    recursos: ["10 roteiros por mês", "Mapa do roteiro e PDF com letra grande", "Como chegar em cada trecho", "Mapa virtual do modo viagem incluso"],
+    descricao: `Sai por ${reais(anual.preco / 12)} por mês.`,
+    recursos: ["10 roteiros por mês", ...BASE, ...SO_PREMIUM],
     destaque: true,
   },
 ];
 
-/** Agências: sem preço de tabela. O plano é montado com cada uma, pelo contato. */
-export const PLANO_AGENCIA = {
-  nome: "Sob medida",
-  descricao: "O valor acompanha o tamanho da sua agência: quantos roteiros por mês e quantas pessoas da equipe vão usar.",
-  recursos: [
-    "Cota de roteiros do tamanho da sua operação",
-    "Usuários para a equipe, com a carteira de clientes de cada um",
-    "Sua marca no PDF e no link do cliente",
-    "Envio do roteiro pelo WhatsApp",
-    "Mapa virtual para os clientes",
-    "Mensal, sem fidelidade",
-  ],
-};
+/** quanto o anual economiza em relação a 12 meses do mensal, em % (arredondado para baixo) */
+export const economiaAnual = ({ mensal, anual }: PrecosViajante) => Math.max(0, Math.floor((1 - anual.preco / (mensal.preco * 12)) * 100));
 
-/** mediana de gastos da comunidade em Paris, orçamento moderado (base do app) */
-export const GASTO_ALMOCO_PARIS = { mediana: 22, p25: 16, p75: 30, amostras: 1284, cotacaoEUR: 6.1 };
-
-export const duvidas = ({ mensal, anual }: PrecosViajante) => [
+export const duvidas = ({ mensal, anual, avulso, roteirosGratis }: PrecosViajante) => [
   {
-    id: "quando",
-    q: `Quando o ${MARCA} abre para o público?`,
-    a: "Estamos na reta final dos testes com viajantes e agências. Quem está na lista de espera recebe o aviso antes de todo mundo, por e-mail e, se você informar, pelo WhatsApp.",
+    id: "gratis",
+    q: "É grátis mesmo?",
+    a: `É. Todo cadastro ganha ${textoGratisCompleto(roteirosGratis)}, sem cartão de crédito e sem cobrança automática.`,
   },
   {
     id: "preco",
-    q: "Quanto vai custar?",
-    a: `Todo cadastro ganha ${TEXTO_GRATIS_COMPLETO}, sem cartão. Depois, o ${mensal.nome} custa ${reais(mensal.preco)} por mês e o ${anual.nome}, ${reais(anual.preco)} por ano. Para agências, o plano é sob medida.`,
+    q: "E depois dos roteiros grátis, quanto custa?",
+    a: `Um roteiro avulso custa ${reais(avulso.preco)}, no PIX ou no cartão. Quem viaja mais pode assinar o ${mensal.nome}, por ${reais(mensal.preco)} por mês, ou o ${anual.nome}, por ${reais(anual.preco)} por ano. Os dois têm 10 roteiros por mês, a assistente com IA e o modo viagem.`,
+  },
+  {
+    id: "cancelar",
+    q: "Posso cancelar a assinatura?",
+    a: "Quando quiser, sem multa. O acesso continua até o fim do período que você já pagou.",
+  },
+  {
+    id: "comecar",
+    q: "Preciso baixar um aplicativo?",
+    a: "Não. Funciona no navegador do celular ou do computador, e você pode pôr na tela inicial como um app. Crie a conta, confirme o código que chega no seu e-mail e conte para onde vai. O roteiro costuma ficar pronto em cerca de um minuto.",
   },
   {
     id: "ia",
-    q: "O roteiro é feito por inteligência artificial?",
-    a: `O roteiro nasce dos seus interesses e de uma base de atrações conferida à mão, com coordenadas reais, horários e ingressos atualizados. O ${MARCA} organiza essa base em dias, partindo do seu hotel, e junta o que fica perto para você andar menos. A inteligência artificial está na assistente de viagem: ela tira dúvidas, dá dicas e conta a história do lugar que você fotografou.`,
-  },
-  {
-    id: "mudar",
-    q: "E se eu mudar de ideia no meio da viagem?",
-    a: "Mude à vontade: arraste paradas, troque uma atração por outra ali perto ou deixe o roteiro encaixar nos próximos dias o que não deu tempo de ver. Você vê a prévia antes de aplicar, e editar nunca consome crédito.",
-  },
-  {
-    id: "junto",
-    q: "Dá para planejar junto com amigos e família?",
-    a: "Dá. Compartilhe o roteiro pelo WhatsApp: quem recebe abre no celular, sem cadastro, e vê os dias, o mapa e os horários. Para quem prefere o papel, tem o PDF com letra grande e caixas para marcar.",
-  },
-  {
-    id: "offline",
-    q: "Funciona sem internet durante a viagem?",
-    a: `O PDF funciona 100% no papel. No celular, o ${MARCA} se instala na tela inicial, sem loja de aplicativos: o roteiro fica salvo e abre mesmo com internet fraca.`,
+    q: "Dá para confiar num roteiro feito por IA?",
+    a: `A IA escolhe os lugares pelos seus interesses, e o ${MARCA} confere no mapa: junta o que fica perto, respeita os dias de fechamento e calcula os horários a partir do seu hotel. Nas ${DESTINOS.length} cidades verificadas, um especialista conferiu cada atração. E você pode mudar o que quiser.`,
   },
   {
     id: "destinos",
-    q: "Quais destinos estarão disponíveis?",
-    a: "No lançamento: Paris, Gramado e Canela, Roma, Amsterdã, Nova York, Fortaleza, Florença, Lisboa, Buenos Aires e Rio de Janeiro. Conte na lista de espera para onde você vai: os destinos mais pedidos entram primeiro.",
+    q: "Para quais destinos funciona?",
+    a: "Para qualquer cidade do mundo, com até 6 cidades e 30 dias na mesma viagem. Fora das cidades verificadas, os lugares vêm de fontes como o Google Maps e o OpenStreetMap. Cidade pequena pode ter poucas opções, e você completa com os lugares que quiser.",
   },
   {
-    id: "agencia",
-    q: "Tenho uma agência de viagens. Como funciona para mim?",
-    a: "A agência gera o roteiro a partir da viagem que vendeu, com o destino, as datas e o hotel já preenchidos, e envia ao cliente pelo WhatsApp com a sua marca. O plano é sob medida, mensal e sem fidelidade: fale com a gente e montamos a proposta para o tamanho da sua agência.",
+    id: "mudar",
+    q: "Mudar o roteiro gasta outro crédito?",
+    a: "Não. Trocar a ordem, mudar uma parada de dia ou adicionar um lugar seu não gasta nada. Só gerar tudo de novo usa mais um roteiro.",
+  },
+  {
+    id: "ingressos",
+    q: "Vocês vendem ingressos?",
+    a: `Não. O app leva você ao site do parceiro, e a compra é feita lá. O ${MARCA} pode receber uma comissão do parceiro.`,
+  },
+  {
+    id: "offline",
+    q: "Funciona sem internet?",
+    a: "O roteiro fica salvo no celular e abre sem internet depois que você já entrou no app. Para editar, gerar roteiros e falar com a assistente, precisa de conexão.",
   },
   {
     id: "dados",
     q: "O que vocês fazem com os meus dados?",
-    a: `Usamos seu nome, e-mail e WhatsApp só para falar sobre o lançamento do ${MARCA}. Não vendemos nem repassamos seus dados. Para sair da lista, escreva para ${EMPRESA.email}.`,
+    a: `Neste site, só o formulário das agências pede dados, e eles servem para responder ao pedido. No app, você pode excluir a conta quando quiser, em Conta. Se você entrou na nossa lista de espera e quer sair dela, escreva para ${EMPRESA.email}.`,
   },
 ];

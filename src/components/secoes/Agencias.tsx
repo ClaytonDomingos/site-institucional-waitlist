@@ -1,4 +1,4 @@
-import { BadgeCheck, BellRing, HandCoins, MessageCircle, UsersRound } from "lucide-react";
+import { BadgeCheck, BellRing, MessageCircle, UsersRound } from "lucide-react";
 import { IMG } from "@/conteudo/imagens";
 import { Button } from "@/components/ui";
 import { Container, TituloSecao } from "@/components/base";
@@ -9,22 +9,21 @@ import { abrirContatoAgencia } from "@/lib/contato-agencia";
 /* Para agências (B2B): o roteiro com mapa como um plus na venda da viagem. */
 
 const VANTAGENS = [
-  { icon: BadgeCheck, titulo: "Sua marca no roteiro", texto: "Logo, contatos e rodapé da agência no PDF e na página do cliente." },
-  { icon: MessageCircle, titulo: "Envio pelo WhatsApp", texto: "O cliente recebe o roteiro com mapa num toque, com a mensagem da agência." },
-  { icon: UsersRound, titulo: "Nasce da viagem vendida", texto: "Destino, datas, pessoas e hotel já vêm preenchidos a partir do cadastro do cliente." },
-  { icon: BellRing, titulo: "Ninguém embarca sem roteiro", texto: "O painel avisa quais clientes viajam nos próximos 30 dias e ainda não receberam." },
-  { icon: HandCoins, titulo: "Mais uma receita", texto: "Cobre o roteiro do cliente com um link de pagamento ou entregue como bônus da venda." },
+  { icon: BadgeCheck, titulo: "Sua marca no roteiro", texto: "Logo e contatos da agência no PDF e na página do cliente." },
+  { icon: MessageCircle, titulo: "Envio pelo WhatsApp", texto: "O cliente abre o roteiro com mapa num toque." },
+  { icon: UsersRound, titulo: "Sem digitar duas vezes", texto: "Destino, datas e hotel vêm da viagem que você vendeu." },
+  { icon: BellRing, titulo: "Ninguém embarca sem roteiro", texto: "O painel avisa quem viaja em 30 dias e ainda não recebeu." },
 ];
 
 export function Agencias() {
   return (
-    <section id="agencias" className="py-14 sm:py-20">
+    <section id="agencias" className="border-t border-line bg-surface py-14 sm:py-20">
       <Container className="grid grid-cols-1 items-center gap-12 lg:grid-cols-12 lg:gap-14">
         <div className="lg:order-2 lg:col-span-6">
           <TituloSecao
             rotulo="Para agências de viagens"
-            titulo="Venda a viagem e entregue o roteiro com a sua marca"
-            subtitulo="Um plus na venda que o cliente leva no bolso: roteiro dia a dia com mapa, pronto em minutos, sem a sua equipe montar nada à mão."
+            titulo="Entregue roteiros com a marca da sua agência"
+            subtitulo="Um diferencial na venda, pronto em minutos, sem a sua equipe montar nada à mão."
           />
           <ul className="mt-7 space-y-4">
             {VANTAGENS.map((v) => (
@@ -43,7 +42,7 @@ export function Agencias() {
             <Button variant="primary" size="lg" onClick={abrirContatoAgencia} className="max-sm:w-full">
               Falar com a gente
             </Button>
-            <p className="text-body-2 text-muted">Plano sob medida para a sua agência, sem fidelidade.</p>
+            <p className="text-body-2 text-muted">Plano sob medida. Resposta em até 1 dia útil.</p>
           </div>
         </div>
 

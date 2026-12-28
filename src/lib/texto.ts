@@ -23,8 +23,3 @@ export const MODO_TRECHO: Record<ModoTrecho, string> = {
   carro: "de carro",
   trem: "de trem",
 };
-
-/** € 22 */
-export function euro(v: number): string {
-  return `€ ${num(v, Number.isInteger(v) ? 0 : 2)}`;
-}

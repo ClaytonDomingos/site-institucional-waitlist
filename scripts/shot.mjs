@@ -1,7 +1,7 @@
 /* Captura do site. Requer `pnpm dev` (porta 5211) e o Chrome instalado.
    node scripts/shot.mjs [largura] [altura] [arquivo] [tema] [âncora]
    ex.: node scripts/shot.mjs 1440 900 .shots/topo.png
-        node scripts/shot.mjs 390 844 .shots/lista-escuro.png dark lista
+        node scripts/shot.mjs 390 844 .shots/planos-escuro.png dark planos
         PARTES=1 node scripts/shot.mjs 390 844 .shots/celular.png   (a página toda, uma tela por arquivo: celular-00.png, -01…)
    O Chrome não captura mais de 16.384 px de altura numa imagem só (a página
    "recomeça" depois disso), por isso a página inteira sai em partes.

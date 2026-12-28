@@ -2,8 +2,8 @@ import { useSyncExternalStore } from "react";
 import { PRECOS_RESERVA, type PrecosViajante } from "@/conteudo/site";
 
 /* ---------------------------------------------------------------------------
-   Nome e preço do mensal e do anual: os que o admin configura no painel do app
-   (Planos e preços), que vêm da Stripe. Chegam por GET /api/planos, uma vez por
+   Nome e preço dos planos do viajante e os roteiros grátis do cadastro: os que o
+   admin configura no painel do app. Chegam por GET /api/planos, uma vez por
    visita. Até a resposta chegar, sem resposta ou no modo demonstração, vale o
    PRECOS_RESERVA de conteudo/site.ts.
 --------------------------------------------------------------------------- */
@@ -18,9 +18,14 @@ async function carregar() {
   try {
     const r = await fetch(`${API}/planos`);
     if (!r.ok) return;
-    /* a API do site já conferiu nome e preço; null = não veio do app */
+    /* a API do site já conferiu os valores; null = não veio do app */
     const lidos = (await r.json()) as { [K in keyof PrecosViajante]?: PrecosViajante[K] | null } | null;
-    precos = { mensal: lidos?.mensal ?? precos.mensal, anual: lidos?.anual ?? precos.anual };
+    precos = {
+      mensal: lidos?.mensal ?? precos.mensal,
+      anual: lidos?.anual ?? precos.anual,
+      avulso: lidos?.avulso ?? precos.avulso,
+      roteirosGratis: lidos?.roteirosGratis ?? precos.roteirosGratis,
+    };
     ouvintes.forEach((f) => f());
   } catch {
     /* fica a reserva */

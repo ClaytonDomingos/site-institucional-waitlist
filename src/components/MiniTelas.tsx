@@ -1,37 +1,20 @@
 import type { ReactNode } from "react";
-import {
-  Check,
-  GripVertical,
-  Lightbulb,
-  Map as MapIcon,
-  MessageCircle,
-  RefreshCw,
-  ScanSearch,
-  Sparkles,
-  Volume2,
-  Wallet,
-} from "lucide-react";
+import { Check, GripVertical, House, MessageCircle, RefreshCw } from "lucide-react";
 import { EXEMPLO } from "@/conteudo/exemplo-paris";
 import { fotoAtracao, RETRATOS_GRUPO } from "@/conteudo/imagens";
-import { EMPRESA, GASTO_ALMOCO_PARIS } from "@/conteudo/site";
-import { euro } from "@/lib/texto";
+import { EMPRESA } from "@/conteudo/site";
 import { cn } from "@/lib/format";
+import { distancia } from "@/lib/texto";
 import { AvatarGroup, Badge, CheckMark } from "@/components/ui";
-import { MapaExemplo } from "./MapaExemplo";
 
 /* ---------------------------------------------------------------------------
-   Miniaturas das telas do app, uma por funcionalidade, montadas com o kit
-   (não são capturas): seguem o tema claro/escuro e usam o conteúdo real do
-   protótipo — paradas do Dia 1 em Paris, instrução de metrô, dica do
-   especialista, mediana de gastos, texto do assistente.
-   São ilustrações: os "botões" são spans, sem foco nem ação. A exceção é o
-   link do Google Maps, que funciona.
+   Miniaturas das telas do app, montadas com o kit (não são capturas): seguem
+   o tema claro/escuro e usam o conteúdo real do app, como as paradas do Dia 1
+   em Paris. São ilustrações: os "botões" são spans, sem foco nem ação.
 --------------------------------------------------------------------------- */
 
 const BOTAO = "inline-flex h-8 items-center justify-center gap-1.5 rounded-tile px-2.5 text-body-2 font-medium [&>svg]:size-3.5";
 const BOTAO_PRIMARIO = cn(BOTAO, "bg-primary text-primary-fg shadow-xs");
-const BOTAO_SECUNDARIO = cn(BOTAO, "control text-fg");
-const SUGESTAO = cn(BOTAO, "border border-line text-muted");
 
 function Mini({ children, className }: { children: ReactNode; className?: string }) {
   return <div className={cn("floating w-[300px] max-w-[calc(100vw-3rem)] p-3.5", className)}>{children}</div>;
@@ -39,11 +22,9 @@ function Mini({ children, className }: { children: ReactNode; className?: string
 
 const DIA1 = EXEMPLO.dias[0];
 const parada = (nome: string) => EXEMPLO.dias.flatMap((d) => d.paradas).find((p) => p.nome === nome)!;
-const TROCADERO = parada("Trocadéro");
-const ARCO = parada("Arco do Triunfo");
 const DOMINIO = EMPRESA.email.split("@")[1];
 
-/* ------------------------- 1. seu roteiro, suas escolhas ------------------------ */
+/* ------------------------------ 1. conte como é a viagem ------------------------- */
 
 export function MiniPersonalizado({ className }: { className?: string }) {
   const interesses = [
@@ -87,37 +68,36 @@ export function MiniPersonalizado({ className }: { className?: string }) {
   );
 }
 
-/* ---------------------------- 2. se perder? nunca mais ------------------------- */
+/* --------------------------------- 2. o dia pronto ------------------------------ */
 
-/** o mapa real do Dia 1, com o ponto azul saindo do Trocadéro rumo ao Arco do Triunfo */
-export function MiniNoMapa({ className }: { className?: string }) {
-  const maps = `https://www.google.com/maps/dir/?api=1&origin=${TROCADERO.lat},${TROCADERO.lng}&destination=${ARCO.lat},${ARCO.lng}&travelmode=transit`;
-  const voce = { lat: TROCADERO.lat + (ARCO.lat - TROCADERO.lat) * 0.2, lng: TROCADERO.lng + (ARCO.lng - TROCADERO.lng) * 0.2 };
+/** o Dia 1 do exemplo, com horário e tempo de trajeto, saindo do hotel */
+export function MiniDia({ className }: { className?: string }) {
   return (
-    <Mini className={cn("p-2", className)}>
-      <MapaExemplo dia={1} altura={150} estatico voce={voce} />
-      <div className="px-1.5 pt-2.5 pb-0.5">
-        <div className="flex items-center justify-between gap-2">
-          <p className="text-caption font-medium text-muted">Próxima parada</p>
-          <span className="text-caption text-muted num">3 de 5</span>
-        </div>
-        <p className="text-body font-semibold text-fg">{ARCO.nome}</p>
-        <p className="text-body-2 text-muted">Metrô linha 6 até Charles de Gaulle–Étoile, 3 paradas · {ARCO.trecho?.min} min</p>
-        <div className="mt-2.5 grid grid-cols-2 gap-2">
-          <a href={maps} target="_blank" rel="noreferrer" className={cn(BOTAO_SECUNDARIO, "focus-ring hover:bg-control-hover")}>
-            <MapIcon /> Google Maps
-          </a>
-          <span className={BOTAO_PRIMARIO}>
-            <Check /> Visitei
-          </span>
-        </div>
-        <p className="mt-2 text-caption-2 text-faint">Mapa © Esri, © OpenStreetMap</p>
+    <Mini className={className}>
+      <div className="flex items-center justify-between gap-2">
+        <p className="text-body font-semibold text-fg">Dia 1 em Paris</p>
+        <span className="text-caption text-muted num">{distancia(DIA1.distanciaKm)}</span>
       </div>
+      <ul className="mt-2.5 space-y-1.5">
+        <li className="flex items-center gap-2.5 px-1.5 py-1 text-body-2 text-muted">
+          <span className="inline-flex size-7 shrink-0 items-center justify-center rounded-tile bg-primary text-primary-fg">
+            <House className="size-3.5" />
+          </span>
+          Saída do seu hotel
+        </li>
+        {DIA1.paradas.slice(0, 6).map((p) => (
+          <li key={p.nome} className="tile flex items-center gap-2.5 p-1.5 pr-2.5">
+            <span className="w-10 shrink-0 pl-1 text-body-2 font-semibold text-fg num">{p.inicio}</span>
+            <span className="min-w-0 flex-1 truncate text-body-2 text-fg">{p.nome}</span>
+            {p.trecho && <span className="shrink-0 text-caption text-muted num">{p.trecho.min} min</span>}
+          </li>
+        ))}
+      </ul>
     </Mini>
   );
 }
 
-/* --------------------------- 3. mudou de ideia? tudo bem ------------------------ */
+/* --------------------------- modo viagem: o roteiro se ajusta -------------------- */
 
 /** o Arco do Triunfo arrastado para antes do Trocadéro: horários e trajetos refeitos */
 export function MiniReorganizar({ className }: { className?: string }) {
@@ -171,69 +151,7 @@ export function MiniReajuste({ className }: { className?: string }) {
   );
 }
 
-/* --------------------------- 4. sua assistente de viagem ------------------------ */
-
-/** a resposta usa a base do app: a Rue Cler, a dica do especialista e a mediana de gastos */
-export function MiniConversa({ className }: { className?: string }) {
-  return (
-    <Mini className={cn("p-0", className)}>
-      <p className="flex items-center gap-1.5 border-b border-line px-3.5 py-2.5 text-caption text-muted">
-        <Sparkles className="size-3.5 text-purple" /> Assistente de viagem
-      </p>
-      <div className="space-y-2.5 p-3.5">
-        <p className="ml-auto w-fit max-w-[85%] rounded-[14px] rounded-br-[4px] bg-primary px-3 py-2 text-body-2 text-primary-fg shadow-xs">
-          Onde almoçar perto da Torre Eiffel?
-        </p>
-        <div className="max-w-[92%] rounded-[14px] rounded-bl-[4px] bg-surface-3 px-3 py-2 text-body-2 text-fg">
-          A <b className="font-semibold">Rue Cler</b> fica a 900 m, uns 12 minutos a pé: peixarias, queijarias, padarias e cafés.
-        </div>
-        <div className="tile flex gap-2 p-2.5">
-          <Lightbulb className="mt-0.5 size-4 shrink-0 text-amber" />
-          <p className="text-body-2 text-fg">
-            <span className="block text-caption text-muted">Dica do especialista</span>
-            Monte um piquenique com baguete, queijo e frutas da feira e leve para o Champ de Mars, bem ao lado.
-          </p>
-        </div>
-        <p className="flex items-center gap-1.5 text-caption text-muted">
-          <Wallet className="size-3.5 shrink-0" /> Almoço por ali: {euro(GASTO_ALMOCO_PARIS.mediana)} por pessoa, na mediana dos viajantes
-        </p>
-        <span className={SUGESTAO}>O que tem por perto?</span>
-      </div>
-    </Mini>
-  );
-}
-
-/* ----------------------------- 5. fotografou? descubra -------------------------- */
-
-export function MiniAssistente({ className }: { className?: string }) {
-  return (
-    <Mini className={cn("p-0", className)}>
-      <p className="flex items-center gap-1.5 px-3.5 pt-3 text-caption text-muted">
-        <Sparkles className="size-3.5 text-purple" /> Assistente de viagem
-      </p>
-      <div className="p-3.5 pt-2">
-        <Badge tone="purple" variant="solid" size="sm" icon={<ScanSearch />}>
-          Identificado · 98%
-        </Badge>
-        <p className="mt-2 text-body font-semibold text-fg">Arco do Triunfo</p>
-        <p className="text-caption text-muted">Paris, França · 1806–1836</p>
-        <p className="mt-2 text-body-2 text-fg">
-          Arco de 50 metros encomendado por Napoleão em 1806 para celebrar o exército francês. Embaixo dele está o Túmulo do Soldado Desconhecido, com uma chama que
-          nunca se apaga.
-        </p>
-        <div className="mt-3 flex flex-wrap gap-1.5">
-          <span className={BOTAO_SECUNDARIO}>
-            <Volume2 /> Ouvir
-          </span>
-          <span className={SUGESTAO}>Quem construiu?</span>
-          <span className={SUGESTAO}>O que tem por perto?</span>
-        </div>
-      </div>
-    </Mini>
-  );
-}
-
-/* ------------------------ 6. viajar junto começa no planejamento ---------------- */
+/* --------------------------------- 3. leve no bolso ------------------------------ */
 
 export function MiniCompartilhar({ className }: { className?: string }) {
   return (
@@ -246,7 +164,7 @@ export function MiniCompartilhar({ className }: { className?: string }) {
         <AvatarGroup people={RETRATOS_GRUPO} max={4} size={26} />
       </div>
       <ol className="mt-3 space-y-2 border-t border-line pt-3">
-        {EXEMPLO.dias.slice(0, 4).map((d) => (
+        {EXEMPLO.dias.map((d) => (
           <li key={d.numero} className="flex items-center gap-2.5 text-body-2">
             <span className="size-2 shrink-0 rounded-full" style={{ background: d.cor }} />
             <span className="w-10 shrink-0 font-semibold text-fg">Dia {d.numero}</span>

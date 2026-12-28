@@ -5,32 +5,33 @@ import { HTTPException } from "hono/http-exception";
 import { secureHeaders } from "hono/secure-headers";
 import { serveStatic } from "@hono/node-server/serve-static";
 import type { Banco } from "./banco.js";
-import { validarContato, validarInscricao, type Contato } from "./validar.js";
+import { validarContato, type Contato } from "./validar.js";
 
 /* ---------------------------------------------------------------------------
-   O servidor do site: a API da lista de espera e, se houver o site compilado
+   O servidor do site: a API do site e, se houver o site compilado
    (dist/), o próprio site, no mesmo endereço. Assim não precisa de CORS.
 
    GET  /api/saude              o Railway usa para saber se subiu (testa o banco)
-   POST /api/lista-espera       inscreve; 204 tanto para inscrição nova quanto
-                                repetida (não revela quem já está na lista)
-   GET  /api/lista-espera.csv   a lista para abrir no Excel; pede usuário e
-                                senha (ADMIN_USUARIO / ADMIN_SENHA)
+   GET  /api/lista-espera.csv   quem se inscreveu na lista de espera antes do
+                                lançamento (encerrada, não recebe mais ninguém);
+                                pede usuário e senha (ADMIN_USUARIO / ADMIN_SENHA)
+   GET  /lista-de-espera        os links antigos da lista vão para o cadastro do app
    POST /api/contato-agencia    "Falar com a gente" das agências: confere o
                                 pedido e repassa à API do app (APP_API_URL),
                                 que manda o e-mail e guarda o lead. O site não
                                 guarda o pedido nem conhece chave de e-mail.
    GET  /api/contato            o e-mail de contato definido no painel do app
                                 (null se a API do app não responder)
-   GET  /api/planos             nome e preço do mensal e do anual, os do painel
-                                do app (null se a API do app não responder)
+   GET  /api/planos             nome e preço dos planos do viajante e roteiros
+                                grátis do cadastro, os do painel do app (null se
+                                a API do app não responder)
    GET  /*                      o site (dist/)
 --------------------------------------------------------------------------- */
 
 export interface Config {
   /** usuário e senha do CSV; sem eles, a rota não existe */
   admin?: { usuario: string; senha: string };
-  /** inscrições aceitas por IP a cada 10 minutos */
+  /** pedidos de contato aceitos por IP a cada 10 minutos (no máximo CONTATOS_POR_IP) */
   limitePorIp: number;
   /** pasta do site já compilado; sem ela, só a API */
   pastaSite?: string;
@@ -40,8 +41,10 @@ export interface Config {
   buscar?: typeof fetch;
 }
 
-/** pedidos de contato aceitos por IP a cada 10 minutos (o formulário manda e-mail: mais apertado que a lista) */
+/** teto de pedidos de contato por IP a cada 10 minutos (o formulário manda e-mail) */
 const CONTATOS_POR_IP = 5;
+/** para onde vão os links antigos da lista de espera (anúncios, bio do Instagram) */
+const CADASTRO_DO_APP = "https://sejaseuguia.com/cadastro";
 const TEMPO_APP_MS = 10_000;
 /** por quanto tempo vale o que foi lido do app (e-mail e preços); leitura que falhou é repetida antes */
 const CONFIG_VALE_MS = 5 * 60 * 1000;
@@ -50,7 +53,7 @@ const ERRO_CONTATO = "Não conseguimos enviar o pedido agora. Tente de novo em a
 
 const DEZ_MINUTOS = 10 * 60 * 1000;
 
-/** Limite em memória, por processo. Basta para segurar robô numa lista de espera. */
+/** Limite em memória, por processo. Basta para segurar robô num formulário. */
 function criarLimite(maximo: number) {
   const vistos = new Map<string, number[]>();
   return (chave: string): boolean => {
@@ -98,6 +101,13 @@ interface PlanoDoApp {
   preco: number;
 }
 
+interface PlanosDoSite {
+  mensal: PlanoDoApp | null;
+  anual: PlanoDoApp | null;
+  avulso: PlanoDoApp | null;
+  roteirosGratis: number | null;
+}
+
 /** o plano `id` na configuração pública do app; null se não está à venda ou veio sem preço */
 function planoDoApp(planos: unknown, id: string): PlanoDoApp | null {
   const p = (Array.isArray(planos) ? planos : []).find((x: { id?: unknown } | null) => x?.id === id) as { nome?: unknown; preco?: unknown } | undefined;
@@ -107,7 +117,6 @@ function planoDoApp(planos: unknown, id: string): PlanoDoApp | null {
 
 export function criarApp(sql: Banco, cfg: Config) {
   const app = new Hono();
-  const limite = criarLimite(cfg.limitePorIp);
   const limiteContato = criarLimite(Math.min(CONTATOS_POR_IP, cfg.limitePorIp));
   const buscar = cfg.buscar ?? fetch;
   const leadsDoApp = cfg.appApi ? `${cfg.appApi.replace(/\/+$/, "")}/api/v1/publico/leads` : undefined;
@@ -126,16 +135,22 @@ export function criarApp(sql: Banco, cfg: Config) {
 
   /** O que o admin define no painel do app (e-mail e preços), guardado em memória. Falhou: segue o último conhecido. */
   let emailContato: string | null = null;
-  let planos: { mensal: PlanoDoApp | null; anual: PlanoDoApp | null } = { mensal: null, anual: null };
+  let planos: PlanosDoSite = { mensal: null, anual: null, avulso: null, roteirosGratis: null };
   let lerDeNovoEm = 0;
   let lendo: Promise<void> | null = null;
   async function lerConfig(): Promise<void> {
     try {
       const r = await buscar(`${cfg.appApi!.replace(/\/+$/, "")}/api/v1/publico/config`, { signal: AbortSignal.timeout(TEMPO_APP_MS) });
-      const corpo = r.ok ? ((await r.json()) as { emailContato?: unknown; planos?: unknown } | null) : null;
+      const corpo = r.ok ? ((await r.json()) as { emailContato?: unknown; planos?: unknown; creditosGratisCadastro?: unknown } | null) : null;
       if (typeof corpo?.emailContato !== "string" || !corpo.emailContato) throw new Error(`status ${r.status}`);
       emailContato = corpo.emailContato;
-      planos = { mensal: planoDoApp(corpo.planos, "b2c-mensal"), anual: planoDoApp(corpo.planos, "b2c-anual") };
+      const gratis = corpo.creditosGratisCadastro;
+      planos = {
+        mensal: planoDoApp(corpo.planos, "b2c-mensal"),
+        anual: planoDoApp(corpo.planos, "b2c-anual"),
+        avulso: planoDoApp(corpo.planos, "b2c-avulso"),
+        roteirosGratis: typeof gratis === "number" && Number.isInteger(gratis) && gratis > 0 ? gratis : null,
+      };
       lerDeNovoEm = Date.now() + CONFIG_VALE_MS;
     } catch (erro) {
       console.error("[api] configuração não lida do app:", erro instanceof Error ? erro.message : "");
@@ -153,15 +168,6 @@ export function criarApp(sql: Banco, cfg: Config) {
   app.get("/api/saude", async (c) => {
     await sql`select 1`;
     return c.json({ ok: true });
-  });
-
-  app.post("/api/lista-espera", bodyLimit({ maxSize: 8 * 1024, onError: (c) => c.json({ erro: "Inscrição grande demais." }, 413) }), async (c) => {
-    if (!limite(ipDe(c))) return c.json({ erro: "Muitas inscrições seguidas deste endereço. Tente de novo em alguns minutos." }, 429);
-    const v = validarInscricao(await c.req.json().catch(() => null));
-    if (!v.ok) return c.json({ erro: v.erro }, 400);
-    /* repetido: o banco ignora (on conflict do nothing) e a resposta é a mesma */
-    await sql`insert into lista_espera ${sql(v.inscricao)} on conflict (email) do nothing`;
-    return c.body(null, 204);
   });
 
   app.post("/api/contato-agencia", bodyLimit({ maxSize: 8 * 1024, onError: (c) => c.json({ erro: "Pedido grande demais." }, 413) }), async (c) => {
@@ -207,6 +213,8 @@ export function criarApp(sql: Banco, cfg: Config) {
       });
     });
   }
+
+  app.get("/lista-de-espera/*", (c) => c.redirect(CADASTRO_DO_APP, 302));
 
   app.all("/api/*", (c) => c.json({ erro: "Rota não encontrada." }, 404));
 
