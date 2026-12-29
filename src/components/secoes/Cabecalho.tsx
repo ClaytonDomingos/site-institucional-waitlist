@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Menu, X } from "lucide-react";
-import { SECOES, URL_CADASTRO, URL_ENTRAR } from "@/conteudo/site";
+import { SECOES, URL_ENTRAR } from "@/conteudo/site";
 import { Marca } from "@/components/layout";
 import { rolarPara } from "@/components/base";
 import { cn } from "@/lib/format";
@@ -24,11 +24,8 @@ export function Cabecalho() {
           ))}
         </nav>
         <div className="flex shrink-0 items-center gap-1.5">
-          <a href={URL_ENTRAR} className="foco hidden h-11 items-center rounded-[10px] px-4 text-[16px] font-medium transition-colors hover:bg-gelo sm:inline-flex">
+          <a href={URL_ENTRAR} className="botao botao-laranja botao-curto">
             Entrar
-          </a>
-          <a href={URL_CADASTRO} className="botao botao-laranja botao-curto max-[389px]:hidden">
-            Começar grátis
           </a>
           <button type="button" aria-label="Menu" aria-expanded={aberto} aria-controls="menu" onClick={() => setAberto(!aberto)} className="foco inline-flex size-11 items-center justify-center rounded-[10px] lg:hidden">
             {aberto ? <X className="size-6" /> : <Menu className="size-6" />}
@@ -44,11 +41,6 @@ export function Cabecalho() {
               </button>
             </li>
           ))}
-          <li className="border-t border-azul/15 pb-2">
-            <a href={URL_ENTRAR} className="foco block py-3.5 font-display text-[22px] font-bold">
-              Entrar
-            </a>
-          </li>
         </ul>
       </div>
     </header>

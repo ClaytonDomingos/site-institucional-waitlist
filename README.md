@@ -29,7 +29,7 @@ Sem configuração, o site roda em **modo demonstração** (preços de reserva e
 7. **Para agências**: escreva o nome da agência e veja o roteiro com a marca dela.
 8. **Dúvidas**, o convite final e o rodapé.
 
-Os botões "Criar meu roteiro grátis" e "Começar grátis" levam ao cadastro do app. A **lista de espera** foi encerrada com a abertura do app: `/lista-de-espera` redireciona para o cadastro (veja `docs/DEPLOY.md`).
+Os botões "Criar meu roteiro grátis" levam ao cadastro do app; o "Entrar" do cabeçalho leva ao login. A **lista de espera** foi encerrada com a abertura do app: `/lista-de-espera` redireciona para o cadastro (veja `docs/DEPLOY.md`).
 
 Em `/lp` fica a **página de anúncio**, para o tráfego pago: pergunta a cidade, as datas, quem vai e o estilo, e leva ao cadastro do app com as respostas. Para anunciar uma cidade, use `/lp?destino=paris` (abre nas datas). Detalhes no `CLAUDE.md`.
 
