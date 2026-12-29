@@ -18,12 +18,12 @@ export function Cabecalho() {
         <Marca className="h-5 sm:h-6.5" onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })} />
         <nav aria-label="Seções" className="hidden items-center lg:flex">
           {SECOES.map((s) => (
-            <button key={s.id} type="button" onClick={() => ir(s.id)} className="foco h-11 rounded-[10px] px-3 text-[16px] font-medium whitespace-nowrap transition-colors hover:bg-gelo xl:px-4">
+            <button key={s.id} type="button" onClick={() => ir(s.id)} className="foco h-11 rounded-[10px] px-2.5 text-[16px] font-medium whitespace-nowrap transition-colors hover:bg-gelo xl:px-4">
               {s.label}
             </button>
           ))}
         </nav>
-        <div className="flex items-center gap-1.5">
+        <div className="flex shrink-0 items-center gap-1.5">
           <a href={URL_ENTRAR} className="foco hidden h-11 items-center rounded-[10px] px-4 text-[16px] font-medium transition-colors hover:bg-gelo sm:inline-flex">
             Entrar
           </a>
