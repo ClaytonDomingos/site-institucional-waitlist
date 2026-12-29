@@ -1,6 +1,6 @@
 # Seja Seu Guia · site institucional
 
-Site de uma página (React 19 + Vite 7 + TypeScript + Tailwind v4) que apresenta o Seja Seu Guia e leva ao cadastro do app (`https://sejaseuguia.com/cadastro`, `URL_CADASTRO` em `src/conteudo/site.ts`). O nome está em `MARCA` (`src/conteudo/site.ts`) e no `index.html`; nunca escreva o nome do produto direto num texto. Logos em `public/marca` e favicon em `public/`, **cópias dos arquivos do app** (`../clayton-ari-meu-guia/public`; se o logo mudar lá, copie de novo). No código: `Logotipo` e `Marca` (o logotipo como botão) em `components/layout.tsx`; horizontal no cabeçalho, empilhado no rodapé. Como rodar e onde está cada coisa: `README.md`. API do site e deploy: `docs/DEPLOY.md`.
+Site de uma página (React 19 + Vite 7 + TypeScript + Tailwind v4) que apresenta o Seja Seu Guia e leva ao cadastro do app (`https://app.sejaseuguia.com/cadastro`, `URL_CADASTRO` em `src/conteudo/site.ts`). O nome está em `MARCA` (`src/conteudo/site.ts`) e no `index.html`; nunca escreva o nome do produto direto num texto. Logos em `public/marca` e favicon em `public/`, **cópias dos arquivos do app** (`../clayton-ari-meu-guia/public`; se o logo mudar lá, copie de novo). No código: `Logotipo` e `Marca` (o logotipo como botão) em `components/layout.tsx`; horizontal no cabeçalho, empilhado no rodapé. Como rodar e onde está cada coisa: `README.md`. API do site e deploy: `docs/DEPLOY.md`.
 
 ## Design = o da marca
 

@@ -1,6 +1,6 @@
 # Deploy, API do site e lista de espera antiga
 
-O site e a API (Hono, `api/`) rodam num serviço só no **Railway**, com um **PostgreSQL**. Site: `https://site.sejaseuguia.com`. App: `https://sejaseuguia.com`. API do app: `https://api.sejaseuguia.com`.
+O site e a API (Hono, `api/`) rodam num serviço só no **Railway**, com um **PostgreSQL**. Site: `https://sejaseuguia.com`. App: `https://app.sejaseuguia.com`. API do app: `https://api.sejaseuguia.com`.
 
 ## A API do site
 
@@ -12,11 +12,13 @@ O site e a API (Hono, `api/`) rodam num serviço só no **Railway**, com um **Po
 | `GET /api/cidades?q=` | cidades do mundo para a página `/lp`, do OpenStreetMap (grátis, sem chave; guardadas por 24 h). 120 buscas por IP a cada 10 minutos |
 | `POST /api/contato-agencia` | "Falar com a gente" das agências: confere o pedido e repassa ao app, que manda o e-mail e guarda o lead. 5 pedidos por IP a cada 10 minutos |
 | `GET /lista-de-espera` | os links antigos (anúncios, bio do Instagram) vão para o cadastro do app |
+| `GET /login`, `/cadastro`, `/r/*`, `/convite/*`, `/nova-senha`, `/app/*`… | o app ficava em `sejaseuguia.com`: os links antigos vão para o mesmo caminho em `app.sejaseuguia.com` (`CAMINHOS_DO_APP` em `api/src/app.ts`; não crie página do site com esses nomes) |
+| `GET /sw.js` | desliga a cópia do app que ficou no navegador de quem o usava neste domínio (`public/sw.js`; não apague) |
 | `GET /api/lista-espera.csv` | quem se inscreveu na lista de espera. Pede usuário e senha (`ADMIN_USUARIO` / `ADMIN_SENHA`) |
 
 ## Lista de espera (encerrada)
 
-O app abriu ao público e o site não inscreve mais ninguém. As inscrições antigas continuam na tabela `lista_espera` (`api/sql/`): baixe em `https://site.sejaseuguia.com/api/lista-espera.csv` para avisar as pessoas da abertura. O CSV é separado por `;` e abre direto no Excel. Para atender a um pedido de exclusão, apague a linha pela aba **Data** do Postgres no Railway.
+O app abriu ao público e o site não inscreve mais ninguém. As inscrições antigas continuam na tabela `lista_espera` (`api/sql/`): baixe em `https://sejaseuguia.com/api/lista-espera.csv` para avisar as pessoas da abertura. O CSV é separado por `;` e abre direto no Excel. Para atender a um pedido de exclusão, apague a linha pela aba **Data** do Postgres no Railway.
 
 ## Deploy no Railway
 

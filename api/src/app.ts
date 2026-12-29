@@ -28,6 +28,8 @@ import { validarContato, type Contato } from "./validar.js";
                                 a API do app não responder)
    GET  /api/cidades?q=         cidades do mundo pelo nome, para a página de anúncio
                                 (OpenStreetMap, sem custo; ver cidades.ts)
+   GET  /login, /r/:token…      os endereços do app quando ele ficava neste domínio
+                                (CAMINHOS_DO_APP) vão para o mesmo caminho no app
    GET  /lp                 a página de anúncio (dist/lp.html)
    GET  /*                      o site (dist/)
 --------------------------------------------------------------------------- */
@@ -49,8 +51,11 @@ export interface Config {
 
 /** teto de pedidos de contato por IP a cada 10 minutos (o formulário manda e-mail) */
 const CONTATOS_POR_IP = 5;
+const APP = "https://app.sejaseuguia.com";
 /** para onde vão os links antigos da lista de espera (anúncios, bio do Instagram) */
-const CADASTRO_DO_APP = "https://sejaseuguia.com/cadastro";
+const CADASTRO_DO_APP = `${APP}/cadastro`;
+/** O app ficava neste domínio: roteiro enviado ao cliente (/r/:token), convite, nova senha, favoritos */
+const CAMINHOS_DO_APP = ["admin", "agencia", "app", "cadastro", "convite", "esqueci-senha", "inicio", "login", "nova-senha", "privacidade", "r", "termos"];
 const TEMPO_APP_MS = 10_000;
 /** por quanto tempo vale o que foi lido do app (e-mail e preços); leitura que falhou é repetida antes */
 const CONFIG_VALE_MS = 5 * 60 * 1000;
@@ -240,6 +245,13 @@ export function criarApp(sql: Banco, cfg: Config) {
   }
 
   app.get("/lista-de-espera/*", (c) => c.redirect(CADASTRO_DO_APP, 302));
+
+  /* "/x/*" também atende "/x"; o caminho e a busca (o token vem neles) seguem como vieram */
+  for (const caminho of CAMINHOS_DO_APP)
+    app.get(`/${caminho}/*`, (c) => {
+      const { pathname, search } = new URL(c.req.url);
+      return c.redirect(`${APP}${pathname}${search}`, 302);
+    });
 
   app.all("/api/*", (c) => c.json({ erro: "Rota não encontrada." }, 404));
 

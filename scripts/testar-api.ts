@@ -48,7 +48,18 @@ await caso("a lista de espera está encerrada: não inscreve, e os links antigos
   esperar(r.status === 404, `status ${r.status}`);
   for (const link of ["/lista-de-espera", "/lista-de-espera/", "/lista-de-espera?utm_source=instagram"]) {
     const l = await app.request(link);
-    esperar(l.status === 302 && l.headers.get("location") === "https://sejaseuguia.com/cadastro", `${link}: ${l.status} ${l.headers.get("location")}`);
+    esperar(l.status === 302 && l.headers.get("location") === "https://app.sejaseuguia.com/cadastro", `${link}: ${l.status} ${l.headers.get("location")}`);
+  }
+});
+
+await caso("os endereços antigos do app vão para o mesmo caminho no app, com o token", async () => {
+  for (const link of ["/login", "/cadastro?viagem=1&cidade=S%C3%A3o%20Paulo", "/cadastro/agencia", "/r/abc-123", "/r/abc-123/imprimir", "/convite/abc", "/nova-senha?token=a%2Bb%3D", "/app", "/app/roteiros/9", "/agencia/clientes", "/admin", "/termos"]) {
+    const l = await app.request(link);
+    esperar(l.status === 302 && l.headers.get("location") === `https://app.sejaseuguia.com${link}`, `${link}: ${l.status} ${l.headers.get("location")}`);
+  }
+  for (const link of ["/", "/lp", "/roma", "/agencias", "/apple-touch-icon.png", "/api/saude"]) {
+    const l = await app.request(link);
+    esperar(!l.headers.get("location"), `${link} foi para ${l.headers.get("location")}`);
   }
 });
 

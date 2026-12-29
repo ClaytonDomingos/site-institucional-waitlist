@@ -15,7 +15,7 @@ import { foto } from "./imagens";
 export const MARCA = "Seja Seu Guia";
 
 /** o app, aberto ao público */
-export const URL_APP = "https://sejaseuguia.com";
+export const URL_APP = "https://app.sejaseuguia.com";
 export const URL_CADASTRO = `${URL_APP}/cadastro`;
 export const URL_ENTRAR = `${URL_APP}/login`;
 

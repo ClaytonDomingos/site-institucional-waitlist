@@ -1,6 +1,6 @@
 # Seja Seu Guia · site institucional
 
-Site de uma página que apresenta as funcionalidades do **Seja Seu Guia** (plataforma de roteiros de viagem com mapa, cliente: Clayton Domingos) e leva ao cadastro do app (`https://sejaseuguia.com/cadastro`). A abertura é uma maquete 3D de Paris em que o Dia 1 de um roteiro acontece conforme a pessoa rola. Cores e letras são as da marca.
+Site de uma página que apresenta as funcionalidades do **Seja Seu Guia** (plataforma de roteiros de viagem com mapa, cliente: Clayton Domingos) e leva ao cadastro do app (`https://app.sejaseuguia.com/cadastro`). A abertura é uma maquete 3D de Paris em que o Dia 1 de um roteiro acontece conforme a pessoa rola. Cores e letras são as da marca.
 
 As logos e o favicon (`public/`) são cópias dos arquivos do app: horizontal no cabeçalho, empilhada no rodapé. Para trocar o nome do site, mude `MARCA` em `src/conteudo/site.ts` e o título/meta do `index.html`.
 
